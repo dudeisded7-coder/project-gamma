@@ -14,8 +14,14 @@ import { PYQExplorer } from "./pages/PYQExplorer.jsx";
 import { CoachingMaterial } from "./pages/CoachingMaterial.jsx";
 import { TestSeries } from "./pages/TestSeries.jsx";
 import { TrigoStudio } from "./pages/TrigoStudio.jsx";
+import { CBTDrill } from "./pages/CBTDrill.jsx";
+import { ChemNexus } from "./pages/ChemNexus.jsx";
 import { CommandPalette } from "./components/CommandPalette.jsx";
 import { QuickReaderModal } from "./components/QuickReaderModal.jsx";
+import { HomeChapterLauncher } from "./components/HomeChapterLauncher.jsx";
+import { HoloTiltCard } from "./components/HoloTiltCard.jsx";
+import { FlashcardDeck3D } from "./components/WorkspaceLabs.jsx";
+import { getBookIndex, getBookDownloadUrl, isSameOriginDownload } from "./data/bookIndexes.js";
 import { soundEngine } from "./utils/audio.js";
 import "./styles.css";
 import "./immersive.css";
@@ -152,25 +158,22 @@ function MotionEffects() {
 function Header({ user, route, savedCount, onSignOut, syncError, onOpenCommandPalette, onToggleAudio, isAudioMuted }) {
   const displayName = user?.displayName || user?.email?.split("@")[0];
   const isCurrent = (path) => route === path || (path !== "/" && route.startsWith(`${path}/`));
+  const isArchiveSection = ["/notes", "/coaching"].some((p) => route === p);
+  const isPracticeSection = ["/pyq", "/tests", "/drill"].some((p) => route === p);
+
   return (
     <>
       <header className="topbar">
         <Brand />
         <nav className="topnav" aria-label="Main navigation">
-          <Link to="/" aria-current={isCurrent("/") ? "page" : undefined} onClick={() => soundEngine.playClick()}>Home</Link>
-          <Link to="/library" aria-current={isCurrent("/library") ? "page" : undefined} onClick={() => soundEngine.playClick()}>Discover</Link>
-          <Link to="/notes" aria-current={isCurrent("/notes") ? "page" : undefined} onClick={() => soundEngine.playClick()}>Notes</Link>
-          <Link to="/coaching" aria-current={isCurrent("/coaching") ? "page" : undefined} onClick={() => soundEngine.playClick()}>Coaching</Link>
-          <Link to="/pyq" aria-current={isCurrent("/pyq") ? "page" : undefined} onClick={() => soundEngine.playClick()}>Past papers</Link>
-          <Link to="/tests" aria-current={isCurrent("/tests") ? "page" : undefined} onClick={() => soundEngine.playClick()}>Test Series</Link>
-          <Link to="/trigo" aria-current={isCurrent("/trigo") ? "page" : undefined} className="nav-trigo-pill" onClick={() => soundEngine.playClick()}>
-            <span>Trigo Lab</span>
-            <span className="nav-pulse-badge">NEW</span>
-          </Link>
-          {user && !user.isAnonymous && <>
+          <Link to="/" aria-current={route === "/" ? "page" : undefined} onClick={() => soundEngine.playClick()}>Home</Link>
+          <Link to="/library" aria-current={isCurrent("/library") ? "page" : undefined} onClick={() => soundEngine.playClick()}>Library</Link>
+          <Link to="/notes" aria-current={isArchiveSection ? "page" : undefined} onClick={() => soundEngine.playClick()}>Notes &amp; Modules</Link>
+          <Link to="/pyq" aria-current={isPracticeSection ? "page" : undefined} onClick={() => soundEngine.playClick()}>PYQs &amp; Tests</Link>
+          <Link to="/chem" aria-current={isCurrent("/chem") ? "page" : undefined} onClick={() => soundEngine.playClick()}>Chem Matrix</Link>
+          {user && !user.isAnonymous && (
             <Link to="/dashboard" aria-current={isCurrent("/dashboard") ? "page" : undefined} onClick={() => soundEngine.playClick()}>Workspace</Link>
-            <Link to="/dashboard/progress" aria-current={isCurrent("/dashboard/progress") ? "page" : undefined} onClick={() => soundEngine.playClick()}>Study map</Link>
-          </>}
+          )}
         </nav>
         <div className="header-actions-bar">
           <button
@@ -182,7 +185,7 @@ function Header({ user, route, savedCount, onSignOut, syncError, onOpenCommandPa
           >
             <span aria-hidden="true">⌕</span>
             <span className="cmd-label">Search</span>
-            <kbd className="cmd-kbd">Ctrl K</kbd>
+            <kbd className="cmd-kbd">⌘K</kbd>
           </button>
           <button
             type="button"
@@ -191,7 +194,7 @@ function Header({ user, route, savedCount, onSignOut, syncError, onOpenCommandPa
             title={isAudioMuted ? "Unmute audio" : "Mute audio"}
             aria-label={isAudioMuted ? "Unmute audio" : "Mute audio"}
           >
-            {isAudioMuted ? "♪ Muted" : "♪ Audio"}
+            {isAudioMuted ? "♪ Off" : "♪ Sound"}
           </button>
           <div className="header-account">
             <Link className="saved-link" to={user && !user.isAnonymous ? "/dashboard/library" : "/login"}>
@@ -200,7 +203,7 @@ function Header({ user, route, savedCount, onSignOut, syncError, onOpenCommandPa
             </Link>
             {user && !user.isAnonymous ? (
               <div className="user-menu">
-                <Link className="user-name" to="/dashboard/settings" title={user.email || ""}>{displayName || "My account"}</Link>
+                <Link className="user-name" to="/dashboard/settings" title={user.email || ""}>{displayName || "Account"}</Link>
                 <button onClick={onSignOut} className="sign-in-button">Sign out</button>
               </div>
             ) : (
@@ -218,38 +221,37 @@ function Footer({ user, onReplayIntro }) {
   return (
     <footer className="footer">
       <Brand />
-      <p>Made for the next question · The orbital cosmos of books, notes, and curiosity.</p>
+      <p>
+        <strong>Study Shelf</strong> by <strong>Tanush Saha</strong> · Visual Trigonometry &amp;{" "}
+        <a href="https://trigo-aarush.netlify.app/trigo.dpsgv/" target="_blank" rel="noopener noreferrer">
+          trigo.dpsgv
+        </a>{" "}
+        by <strong>Aarush Samal</strong>.
+      </p>
       <nav className="footer-navigation" aria-label="More pages">
         <Link to="/">Home</Link>
-        <Link to="/library">Discover books</Link>
+        <Link to="/library">Library</Link>
         <Link to="/notes">Notes &amp; Formulas</Link>
         <Link to="/coaching">Coaching Modules</Link>
-        <Link to="/pyq">Past papers (PYQs)</Link>
+        <Link to="/pyq">Past Papers (PYQs)</Link>
         <Link to="/tests">Mock Test Series</Link>
-        <Link to="/trigo">Trigo &amp; Math Lab</Link>
-        <Link to="/about">About</Link>
+        <Link to="/drill">CBT Exam Drill</Link>
+        <Link to="/chem">Chem Matrix</Link>
+        <Link to="/dashboard/trigo">Trigo Lab (Aarush Samal · Sign in)</Link>
+        <Link to="/about">About &amp; Credits</Link>
         <Link to="/privacy">Privacy</Link>
         <Link to="/terms">Terms</Link>
         {(!user || user.isAnonymous) && <><Link to="/login">Sign in</Link><Link to="/signup">Create account</Link></>}
         {user && !user.isAnonymous && <><Link to="/dashboard">Workspace</Link><Link to="/dashboard/progress">Study map</Link>
           <Link to="/dashboard/library">Saved books</Link></>}
       </nav>
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", width: "100%", flexWrap: "wrap", gap: "10px", marginTop: "1.5rem" }}>
-        <span className="footer-small">© 2026 STUDY SHELF · READ WITH CURIOSITY</span>
+      <div className="footer-bottom-row">
+        <span className="footer-small">© 2026 STUDY SHELF BY TANUSH SAHA · TRIGO LAB &amp; TRIGO.DPSGV BY AARUSH SAMAL</span>
         {onReplayIntro && (
           <button
             type="button"
             onClick={onReplayIntro}
-            style={{
-              background: "none",
-              border: "1px solid var(--border)",
-              color: "var(--muted)",
-              borderRadius: "999px",
-              padding: "4px 14px",
-              fontSize: "0.72rem",
-              fontFamily: "var(--mono)",
-              cursor: "pointer",
-            }}
+            className="footer-replay-btn"
           >
             Replay Intro Sequence ↻
           </button>
@@ -275,7 +277,7 @@ class VisualErrorBoundary extends React.Component {
   }
 }
 
-function HomePage({ onChooseTrack, savedCount, savedIds, onToggleSaved, onSearchSources, completedCount, user, onQuickRead }) {
+function HomePage({ onChooseTrack, savedCount, savedIds, onToggleSaved, onSearchSources, completedCount, user, onQuickRead, onInspectVolume }) {
   const [sourceSearch, setSourceSearch] = useState("");
   const completionPercent = completedCount > 0
     ? Math.max(1, Math.round((completedCount / courses.reduce((sum, course) => sum + course.units.length, 0)) * 100))
@@ -296,21 +298,21 @@ function HomePage({ onChooseTrack, savedCount, savedIds, onToggleSaved, onSearch
     <>
       <section className="hero" data-reveal>
         <div className="hero-copy">
-          <p className="eyebrow"><span className="eyebrow-dot" /> A LITTLE MORE CURIOUS, EVERY DAY</p>
+          <p className="eyebrow">STUDY SHELF BY TANUSH SAHA</p>
           <h1>Read deeper.<br /><em>Find your way.</em></h1>
           <p className="hero-description">
-            A thoughtful home for books, ideas and study momentum across PCM, PCB, Commerce and Humanities.
-            Find a good source, follow your syllabus, and pick up where you left off.
+            An editorial study shelf and spatial library across PCM, PCB, Commerce and Humanities.
+            Open exact NCERT chapters, classic textbooks, and exam archives—then sign in for your private workspace.
           </p>
-          <Link className="hero-cta" to={user ? "/dashboard" : "/signup"}>
-            {user ? "Open your workspace" : "Enter your study universe"} <span aria-hidden="true">↗</span></Link>
+          <Link className="hero-cta" to={user && !user.isAnonymous ? "/dashboard" : "/signup"}>
+            {user && !user.isAnonymous ? "Open your workspace" : "Enter your study universe"} <span aria-hidden="true">↗</span></Link>
           <Link className="hero-secondary-link" to="/library">Explore the open library <span aria-hidden="true">↗</span></Link>
-          <div className="hero-footnote"><span className="footnote-line" /><span>Good books. Thoughtfully found. Progress that stays yours.</span></div>
+          <div className="hero-footnote"><span className="footnote-line" /><span>Curated books. Direct chapter PDFs. Signed-in labs &amp; flashcards.</span></div>
         </div>
-        <div className="hero-art" aria-label="A luminous constellation of floating books" role="img"
+        <div className="hero-art" aria-label="Interactive 3D constellation of study books" role="region"
           onPointerMove={moveHeroArtwork} onPointerLeave={resetHeroArtwork}>
           <div className="hero-scene">
-            <VisualErrorBoundary><React.Suspense fallback={null}><BookScene /></React.Suspense></VisualErrorBoundary>
+            <VisualErrorBoundary><React.Suspense fallback={null}><BookScene onInspectVolume={onInspectVolume} /></React.Suspense></VisualErrorBoundary>
           </div>
           <div className="hero-scene-fallback" aria-hidden="true">
             <div className="fallback-orbit fallback-orbit-one" />
@@ -318,18 +320,18 @@ function HomePage({ onChooseTrack, savedCount, savedIds, onToggleSaved, onSearch
             <div className="fallback-book fallback-book-back" />
             <div className="fallback-book fallback-book-front" />
           </div>
-          <span className="art-caption">YOUR NEXT CHAPTER STARTS HERE</span>
+          <span className="art-caption">CLICK A VOLUME TO INSPECT</span>
         </div>
-        <div className="hero-index"><span>BUILT FOR</span> / YOUR NEXT PAGE</div>
-        <a className="hero-scroll-cue" href="#how-it-works"><span /> SCROLL TO EXPLORE</a>
+        <div className="hero-index"><span>BY TANUSH SAHA</span> / BUILT FOR STUDY</div>
+        <a className="hero-scroll-cue" href="#pathways"><span /> SCROLL TO EXPLORE</a>
       </section>
-      <div className="ticker" aria-label="A good place to start"><div className="ticker-track">
-        {Array.from({ length: 4 }, (_, index) => <span key={index}>FOLLOW THE QUESTION <b>✳</b> TRY SOMETHING NEW <b>✳</b></span>)}
+      <div className="ticker" aria-label="Highlights"><div className="ticker-track">
+        {Array.from({ length: 4 }, (_, index) => <span key={index}>STUDY SHELF BY TANUSH SAHA <b>✳</b> CHAPTER-INDEXED PDFS <b>✳</b></span>)}
       </div></div>
-      <section className="section-wrap home-pathways" data-reveal>
+      <section className="section-wrap home-pathways" id="pathways" data-reveal>
         <div className="section-heading">
-          <div><p className="eyebrow">01 — A SHELF WITH A SENSE OF DIRECTION</p><h2>What are you<br /><em>here to explore?</em></h2></div>
-          <p className="section-aside">Four study paths · 24 subjects<br />Begin with a question. Find your way from there.</p>
+          <div><p className="eyebrow">01 — FOUR STUDY STREAMS</p><h2>What are you<br /><em>here to explore?</em></h2></div>
+          <p className="section-aside">Four study paths · 24 subjects<br />Choose a stream to open your syllabus and sources.</p>
         </div>
         <div className="pathway-grid">
           {tracks.map((track, index) => (
@@ -340,62 +342,65 @@ function HomePage({ onChooseTrack, savedCount, savedIds, onToggleSaved, onSearch
           ))}
         </div>
       </section>
-      <FocusStudio onSearchSources={onSearchSources} />
+      <HomeChapterLauncher onQuickRead={onQuickRead} showArchiveHub={false} />
       <section className="home-source-preview page-wrap" data-reveal>
-        <div className="dashboard-section-heading"><div><p className="eyebrow">A FEW TRUSTED PLACES TO BEGIN</p>
-          <h2>Find the source.<br /><em>Follow the idea.</em></h2></div>
+        <div className="dashboard-section-heading"><div><p className="eyebrow">02 — CURATED LIBRARY &amp; ARCHIVE SOURCES</p>
+          <h2>Find the source.<br /><em>Open the chapter.</em></h2></div>
           <form className="home-source-search" role="search" onSubmit={(event) => {
             event.preventDefault();
             onSearchSources(sourceSearch);
           }}>
             <label className="sr-only" htmlFor="home-source-search">Search open learning resources</label>
             <input id="home-source-search" type="search" value={sourceSearch} onChange={(event) => setSourceSearch(event.target.value)}
-              placeholder="Search a subject or title" />
+              placeholder="Search book, author, or exam" />
             <button type="submit" aria-label="Search the open library">Search ↗</button>
           </form>
         </div>
         <div className="book-grid">{openBooks.slice(0, 3).map((book, index) => <BookCard key={book.id} book={book}
           saved={savedIds.includes(book.id)} onToggle={onToggleSaved} onQuickRead={onQuickRead} style={{ "--card-index": index }} />)}</div>
-        <Link className="hero-secondary-link" to="/library">Explore all official and open sources <span aria-hidden="true">↗</span></Link>
+        <div className="home-library-links-row">
+          <Link className="hero-secondary-link" to="/library">Explore full book &amp; chapter catalog <span aria-hidden="true">↗</span></Link>
+          <Link className="hero-secondary-link" to="/drill">Practice NTA CBT &amp; Quick Sprint <span aria-hidden="true">↗</span></Link>
+          <Link className="hero-secondary-link" to="/notes">Browse Notes &amp; Coaching Archives <span aria-hidden="true">↗</span></Link>
+        </div>
       </section>
-      <section className="home-feature-strip" id="how-it-works" data-reveal>
-        <Link className="feature-card" to="/dashboard/progress"><span className="feature-index">01 / FIND YOUR THREAD</span><span className="feature-mark">✓</span>
-          <h3>Make the syllabus yours.</h3><p>A clear Class XI–XII study map for every stream. Check off the topics you have covered and pick up where you left off.</p>
-          <strong>{completedCount} {completedCount === 1 ? "topic" : "topics"} complete · {completionPercent}% of map</strong></Link>
-        <Link className="feature-card" to="/library"><span className="feature-index">02 / READ WITH INTENTION</span><span className="feature-mark">▤</span>
-          <h3>A shelf worth returning to.</h3><p>Find official textbooks and open books from their publishers. Save the ones you want within reach.</p><strong>{savedCount} books on your shelf ↗</strong></Link>
-        <Link className="feature-card" to={user ? "/dashboard/library" : "/signup"}><span className="feature-index">03 / MAKE IT YOURS</span><span className="feature-mark">⌂</span>
-          <h3>Your learning, in one place.</h3><p>Your account brings your saved reading and study progress along when you switch devices.</p><strong>{user ? "Open your saved books ↗" : "Create a free account ↗"}</strong></Link>
-        <Link className="feature-card" to={user ? "/dashboard/progress" : "/signup"}><span className="feature-index">04 / KEEP YOUR PLACE</span><span className="feature-mark">↗</span>
-          <h3>Pick up where you left off.</h3><p>Your private study map and saved-book progress stay with your account when you sign in.</p><strong>{user ? "Continue learning ↗" : "Create an account ↗"}</strong></Link>
-      </section>
-      <section className="workspace-preview page-wrap" data-reveal>
+      <section className="workspace-preview page-wrap" id="how-it-works" data-reveal>
         <div className="workspace-preview-copy">
-          <p className="eyebrow"><span className="eyebrow-dot" /> A QUIETER KIND OF MOMENTUM</p>
-          <h2>Your own corner<br /><em>of the universe.</em></h2>
-          <p>Saved books, a gentle study map, and your own place to pick up the thread. Progress stays yours, wherever you go.</p>
-          <Link className="hero-cta" to={user ? "/dashboard" : "/signup"}>{user ? "Return to your workspace" : "Make a space of your own"} <span aria-hidden="true">↗</span></Link>
+          <p className="eyebrow">03 — SIGNED-IN WORKSPACE</p>
+          <h2>Your private bench,<br /><em>with labs unlocked.</em></h2>
+          <p>
+            Sign in for your personal reading shelf with private book notes, Focus Timer soundscapes, 3D Active Recall Flashcards, and{" "}
+            <strong>Trigo Lab &amp; trigo.dpsgv</strong> (by <strong>Aarush Samal</strong>).
+          </p>
+          <div className="workspace-preview-cta-group">
+            <Link className="hero-cta" to={user && !user.isAnonymous ? "/dashboard" : "/signup"}>
+              {user && !user.isAnonymous ? "Open your workspace" : "Create your free workspace"} <span aria-hidden="true">↗</span>
+            </Link>
+            <Link className="hero-secondary-link" to="/dashboard/trigo">
+              Trigo Lab by Aarush Samal <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
         </div>
         <div className="workspace-preview-scene" aria-hidden="true">
           <div className="preview-orbit preview-orbit-one" />
           <div className="preview-orbit preview-orbit-two" />
-          <div className="preview-book preview-book-one"><span>PHYSICS</span><i>01</i></div>
-          <div className="preview-book preview-book-two"><span>FIELD NOTES</span><i>02</i></div>
-          <div className="preview-book preview-book-three"><span>THE HUMAN<br />QUESTION</span><i>03</i></div>
-          <div className="preview-progress"><span>YOUR STUDY MAP</span><strong>{completedCount.toString().padStart(2, "0")}</strong><small>TOPICS IN MOTION</small><i style={{ "--progress": `${completionPercent}%` }} /></div>
-          <span className="preview-caption">A SMALL STEP IS STILL A STEP</span>
+          <div className="preview-book preview-book-one"><span>TRIGO LAB<br />AARUSH SAMAL</span><i>01</i></div>
+          <div className="preview-book preview-book-two"><span>3D CARDS<br />&amp; NOTES</span><i>02</i></div>
+          <div className="preview-book preview-book-three"><span>FOCUS<br />STUDIO</span><i>03</i></div>
+          <div className="preview-progress"><span>STUDY MAP</span><strong>{completedCount.toString().padStart(2, "0")}</strong><small>TOPICS TRACKED</small><i style={{ "--progress": `${completionPercent}%` }} /></div>
+          <span className="preview-caption">{savedCount} BOOKS ON YOUR SHELF</span>
         </div>
       </section>
       <section className="manifesto"><div className="manifesto-shape" aria-hidden="true">S</div>
         <p className="eyebrow">A NOTE FROM THE SHELF</p><h2>Learning isn’t a<br />race to the <em>last page.</em></h2>
-        <p className="manifesto-copy">A reading life is made of small discoveries: a book that opens a door, a question that stays with you, and a place to keep the thread.</p>
-        <Link to="/library" className="manifesto-link">Step inside the library <span>↗</span></Link>
+        <p className="manifesto-copy">Study Shelf (by Tanush Saha) pairs trusted open reading, chapter-indexed textbooks, and integrated tools like Aarush Samal&apos;s trigo.dpsgv in one calm workspace.</p>
+        <Link to="/about" className="manifesto-link">Read credits &amp; story <span>↗</span></Link>
       </section>
     </>
   );
 }
 
-function DashboardPage({ user, savedCount, completedIds, completedCount }) {
+function DashboardPage({ user, savedCount, completedIds, completedCount, firebaseReady, syncError }) {
   const totalUnits = courses.reduce((sum, course) => sum + course.units.length, 0);
   const nextCourse = courses.find((course) => course.units.some((unit) => !completedIds.includes(unit.id)));
   const nextUnit = nextCourse?.units.find((unit) => !completedIds.includes(unit.id));
@@ -403,36 +408,41 @@ function DashboardPage({ user, savedCount, completedIds, completedCount }) {
 
   return (
     <section className="page-wrap dashboard-page" data-reveal>
-      <p className="eyebrow"><span className="eyebrow-dot" /> YOUR STUDY SHELF · A SPACE TO PICK UP THE THREAD</p>
+      <div className="dashboard-eyebrow-row">
+        <p className="eyebrow">YOUR STUDY SHELF WORKSPACE · CURATED BY TANUSH SAHA</p>
+        <span className="workspace-sync-pill">
+          {firebaseConfigured ? (firebaseReady && !syncError ? "Cloud sync active" : "Syncing profile…") : "Local browser storage"}
+        </span>
+      </div>
       <div className="dashboard-welcome">
         <div><p className="dashboard-kicker">A NEW PAGE, {new Date().toLocaleDateString(undefined, { weekday: "long" }).toUpperCase()}</p>
           <h1>{user?.displayName ? `Welcome back, ${user.displayName.split(" ")[0]}.` : "Welcome to your shelf."}<br />
             <em>Where to next?</em></h1>
-          <p>One place for your books, your progress, and the next thing you want to understand.</p>
+          <p>Your private bench for saved books, study notes, 3D flashcards, Focus Studio, and Trigo Lab.</p>
         </div>
-        <Link className="hero-cta" to={nextCourse ? "/dashboard/progress" : "/library"}>{nextCourse ? "Continue your study map" : "Explore a book"} <span aria-hidden="true">↗</span></Link>
+        <Link className="hero-cta" to={nextCourse ? "/dashboard/progress" : "/library"}>{nextCourse ? "Open study map & 3D cards" : "Explore library"} <span aria-hidden="true">↗</span></Link>
       </div>
       <div className="dashboard-metrics">
-        <article className="dashboard-metric"><span>YOUR READING LIST</span><strong>{savedCount.toString().padStart(2, "0")}</strong><Link to="/dashboard/library">Saved titles ↗</Link></article>
+        <article className="dashboard-metric"><span>YOUR READING LIST</span><strong>{savedCount.toString().padStart(2, "0")}</strong><Link to="/dashboard/library">Saved titles &amp; notes ↗</Link></article>
         <article className="dashboard-metric"><span>TOPICS EXPLORED</span><strong>{completedCount.toString().padStart(2, "0")}</strong><Link to="/dashboard/progress">{totalUnits} across 24 courses ↗</Link></article>
-        <article className="dashboard-metric"><span>YOUR NEXT CHAPTER</span><strong>{nextCourse ? `CLASS ${nextCourse.grade}` : "READY"}</strong><Link to="/dashboard/progress">{nextCourse?.subject || "Every topic complete"} ↗</Link></article>
+        <article className="dashboard-metric"><span>WORKSPACE LAB</span><strong>TRIGO</strong><Link to="/dashboard/trigo">Trigo Lab · Aarush Samal ↗</Link></article>
       </div>
       {nextUnit && <section className="dashboard-next-card">
         <div className="next-card-mark" aria-hidden="true">✳</div>
-        <div><p className="eyebrow">A GENTLE PLACE TO BEGIN · CLASS {nextCourse.grade} {nextCourse.subject.toUpperCase()}</p>
+        <div><p className="eyebrow">NEXT RECOMMENDED TOPIC · CLASS {nextCourse.grade} {nextCourse.subject.toUpperCase()}</p>
           <h2>{nextUnit.title}</h2><p>{nextUnit.chapter} · Pick up at your own pace.</p></div>
         <Link to="/dashboard/progress">Open your study map <span aria-hidden="true">↗</span></Link>
       </section>}
-      <div className="dashboard-section-heading"><div><p className="eyebrow">A FEW WAYS IN</p><h2>Make this space <em>yours.</em></h2></div>
-        <span>Your reading and study tools, all together.</span></div>
+      <div className="dashboard-section-heading"><div><p className="eyebrow">SIGNED-IN TOOLS</p><h2>Make this space <em>yours.</em></h2></div>
+        <span>Everything unlocked for your account.</span></div>
       <div className="dashboard-action-grid">
-        <Link to="/library" className="dashboard-action action-library"><span>01 / DISCOVER</span><i>↗</i><strong>Find a book</strong><small>Explore official textbooks and freely available publisher books.</small></Link>
-        <Link to="/dashboard/progress" className="dashboard-action action-topics"><span>02 / STUDY</span><i>✓</i><strong>Follow your syllabus</strong><small>Explore classes, subjects, chapters, and learning points.</small></Link>
-        <Link to="/dashboard/library" className="dashboard-action action-shelf"><span>03 / YOUR READING LIST</span><i>▤</i><strong>Return to a favorite</strong><small>Find the books you have saved to read next.</small></Link>
+        <Link to="/dashboard/library" className="dashboard-action action-library"><span>01 / PRIVATE NOTES</span><i>▤</i><strong>Saved library &amp; notes</strong><small>Keep personal study notes directly beside each saved book.</small></Link>
+        <Link to="/dashboard/progress" className="dashboard-action action-topics"><span>02 / ACTIVE RECALL</span><i>✓</i><strong>Study map, 3D cards &amp; focus</strong><small>Track NCERT topics, flip 3D flashcards, and run timed focus sessions.</small></Link>
+        <Link to="/dashboard/trigo" className="dashboard-action action-shelf"><span>03 / BY AARUSH SAMAL</span><i>△</i><strong>Trigo Lab &amp; trigo.dpsgv</strong><small>Unit circle, SOHCAHTOA triangle solver, wave lab, and integrated portal.</small></Link>
       </div>
       <section className="dashboard-reading">
-        <div className="dashboard-section-heading"><div><p className="eyebrow">A FEW RECOMMENDED STARTING POINTS</p><h2>Open a good <em>book.</em></h2></div>
-          <Link to="/library">See the full collection ↗</Link></div>
+        <div className="dashboard-section-heading"><div><p className="eyebrow">QUICK READING LAUNCH</p><h2>Open a good <em>book.</em></h2></div>
+          <Link to="/library">Browse full library ↗</Link></div>
         <div className="dashboard-book-list">{firstBooks.map((book, index) => <Link className="dashboard-book-row" to={`/book/${book.id}`} key={book.id}>
           <span>0{index + 1}</span><div><strong>{book.title}</strong><small>{book.author} · {book.subject}</small></div><b>↗</b>
         </Link>)}</div>
@@ -534,35 +544,96 @@ function TopicPage({ trackFilter, onTrackChange, completedIds, onToggle, firebas
   );
 }
 
-function BookCard({ book, saved, onToggle, style, onQuickRead }) {
+function BookCard({ book, saved, onToggle, style, onQuickRead, privateLibrary, noteValue, onSaveNote }) {
   const link = book.publicPath ? `${import.meta.env.BASE_URL}${book.publicPath}` : book.href;
+  const chapters = useMemo(() => getBookIndex(book), [book]);
+  const downloadUrl = useMemo(() => getBookDownloadUrl(book, chapters[0] || null), [book, chapters]);
+  const sameOrigin = isSameOriginDownload(downloadUrl);
+  const isRar = Boolean(downloadUrl && /\.rar(\b|&|$)/i.test(downloadUrl));
+  const [noteOpen, setNoteOpen] = useState(false);
+  const [draftNote, setDraftNote] = useState(noteValue || "");
+
+  useEffect(() => {
+    setDraftNote(noteValue || "");
+  }, [noteValue]);
+
   return (
     <article className="book-card" style={style}>
-      <Link className={`book-cover cover-${book.color}`} to={`/book/${book.id}`}
-        aria-label={`View details for ${book.title}`}>
-        <span className="cover-topline">{book.type === "official" ? `${book.publisher} · OFFICIAL` : book.publisher} <span>·</span> {book.number}</span>
-        <span className="cover-orb" /><span className="cover-title">{book.cover}</span>
-        <span className="cover-bottomline">{book.publicPath ? "AVAILABLE ON THIS SITE" : book.type === "reference" ? "FIND AN EDITION" : "OPEN AT SOURCE"}</span>
-        <span className="cover-open" aria-hidden="true">↗</span>
-      </Link>
+      <HoloTiltCard maxTilt={5} glare className="book-cover-tilt-wrap">
+        <Link className={`book-cover cover-${book.color}`} to={`/book/${book.id}`}
+          aria-label={`View details for ${book.title}`}>
+          <span className="cover-topline">{book.type === "official" ? `${book.publisher} · OFFICIAL` : book.publisher} <span>·</span> {book.number}</span>
+          <span className="cover-orb" /><span className="cover-title">{book.cover}</span>
+          <span className="cover-bottomline">{chapters.length > 1 ? `${chapters.length} CHAPTERS INDEXED` : book.publicPath ? "AVAILABLE ON THIS SITE" : "OPEN AT SOURCE"}</span>
+          <span className="cover-open" aria-hidden="true">↗</span>
+        </Link>
+      </HoloTiltCard>
       <div className="book-details">
         <div className="book-meta"><span>{getBookSubjects(book).join(" · ")}</span><span>{book.level}</span></div>
         <h3><Link to={`/book/${book.id}`}>{book.title}</Link></h3><p className="book-author">By {book.author}</p>
         <p className="book-description">{book.description}</p>
-        <div className="book-actions">
-          <a className="source-link" href={link} target="_blank" rel="noopener noreferrer">
-            {book.publicPath ? "Read or download PDF" : book.source}<span aria-hidden="true"> ↗</span>
-          </a>
-          {onQuickRead && (
+        {privateLibrary && saved && onSaveNote && (
+          <div className="saved-book-note-wrap">
             <button
               type="button"
-              className="quick-preview-btn"
-              onClick={() => onQuickRead(book)}
-              aria-label={`Preview ${book.title}`}
+              className="saved-note-toggle"
+              onClick={() => { soundEngine.playClick(); setNoteOpen((o) => !o); }}
             >
-              Preview
+              {noteValue ? "Edit study note" : "+ Add private study note"}
             </button>
+            {noteOpen && (
+              <div className="saved-note-editor">
+                <textarea
+                  rows={2}
+                  value={draftNote}
+                  onChange={(e) => setDraftNote(e.target.value)}
+                  placeholder="Jot key page numbers, formulas, or revision reminders..."
+                />
+                <div className="saved-note-actions">
+                  <button
+                    type="button"
+                    className="quick-preview-btn is-primary"
+                    onClick={() => {
+                      soundEngine.playClick();
+                      onSaveNote(book.id, draftNote);
+                      setNoteOpen(false);
+                    }}
+                  >
+                    Save note
+                  </button>
+                </div>
+              </div>
+            )}
+            {!noteOpen && noteValue && <p className="saved-note-preview">{noteValue}</p>}
+          </div>
+        )}
+        <div className="book-actions">
+          {onQuickRead ? (
+            <button
+              type="button"
+              className="quick-preview-btn is-primary"
+              onClick={() => onQuickRead(book)}
+              aria-label={`Open index and read ${book.title} in app`}
+            >
+              Read / Index ({chapters.length})
+            </button>
+          ) : null}
+          {downloadUrl && (
+            <a
+              className="book-dl-btn"
+              href={downloadUrl}
+              download={sameOrigin ? "" : undefined}
+              target={sameOrigin ? undefined : "_blank"}
+              rel={sameOrigin ? undefined : "noopener noreferrer"}
+              onClick={() => soundEngine.playClick()}
+              title={`Download ${book.title}`}
+            >
+              {isRar ? "RAR ↓" : "Download ↓"}
+            </a>
           )}
+          <a className="source-link" href={book.directDriveUrl || link} target="_blank" rel="noopener noreferrer">
+            {book.directDriveUrl ? "Drive" : book.publicPath ? "PDF" : book.source}<span aria-hidden="true"> ↗</span>
+          </a>
           <button className={`bookmark-button ${saved ? "is-saved" : ""}`} onClick={() => onToggle(book)}
             aria-label={`${saved ? "Remove" : "Save"} ${book.title}`} aria-pressed={saved}>{saved ? "✳" : "＋"}</button>
         </div>
@@ -571,7 +642,7 @@ function BookCard({ book, saved, onToggle, style, onQuickRead }) {
   );
 }
 
-function BookPage({ savedIds, onToggleSaved, initialSavedOnly = false, privateLibrary = false, onQuickRead }) {
+function BookPage({ savedIds, onToggleSaved, initialSavedOnly = false, privateLibrary = false, onQuickRead, savedBookNotes = {}, onSaveBookNote }) {
   const location = useLocation();
   const [track, setTrack] = useState(initialSavedOnly ? "all" : "all");
   const [grade, setGrade] = useState("all");
@@ -609,7 +680,7 @@ function BookPage({ savedIds, onToggleSaved, initialSavedOnly = false, privateLi
 
   return (
     <section className="page-wrap books-page" data-reveal>
-      <p className="eyebrow"><span className="eyebrow-dot" /> {privateLibrary ? "YOUR STUDY LIBRARY · SIGNED-IN WORKSPACE" : "THE OPEN SHELF · BOOKS WITH A GOOD SOURCE"}</p>
+      <p className="eyebrow">{privateLibrary ? "YOUR STUDY LIBRARY · SIGNED-IN WORKSPACE" : "THE OPEN SHELF · BOOKS WITH A GOOD SOURCE"}</p>
       <div className="page-heading-row"><h1>{savedOnly ? <>Your saved<br /><em>reading.</em></> : privateLibrary ? <>Your study<br /><em>library.</em></> : <>Find your next<br /><em>good book.</em></>}</h1>
         <p>{savedOnly ? "A small collection of good places to pick up where you left off." : "Browse official and openly available books and study resources. Save useful sources to keep them close; readings always open at their provider."}</p></div>
       <div className="book-filters">
@@ -638,7 +709,9 @@ function BookPage({ savedIds, onToggleSaved, initialSavedOnly = false, privateLi
         <span>{visibleBooks.length} {visibleBooks.length === 1 ? "resource" : "resources"}</span></div>
       <div className="book-grid">
         {displayedBooks.map((book, index) => <BookCard key={book.id} book={book} saved={savedIds.includes(book.id)}
-          onToggle={onToggleSaved} onQuickRead={onQuickRead} style={{ "--card-index": index }} />)}
+          onToggle={onToggleSaved} onQuickRead={onQuickRead} privateLibrary={privateLibrary}
+          noteValue={savedBookNotes[book.id] || ""} onSaveNote={onSaveBookNote}
+          style={{ "--card-index": index }} />)}
       </div>
       {visibleBooks.length > displayedBooks.length && <button className="load-more-button" onClick={() => setVisibleCount((count) => count + 12)}>
         Show more sources · {visibleBooks.length - displayedBooks.length} remaining ↘
@@ -856,7 +929,7 @@ function AccountPage({ user, firebaseReady, onSignOut, onSyncRetry, theme, setTh
 
   return (
     <section className="page-wrap account-page">
-      <p className="eyebrow"><span className="eyebrow-dot" /> YOUR ACCOUNT · YOUR SETTINGS</p>
+      <p className="eyebrow">YOUR ACCOUNT · YOUR SETTINGS</p>
       <div className="page-heading-row"><h1>Your account.<br /><em>Your own pace.</em></h1>
         <p>Manage your sign-in and see what is connected to your private Study Shelf.</p></div>
       <div className="account-status-card"><span className="account-avatar">{(user?.displayName || user?.email || "S").slice(0, 1).toUpperCase()}</span>
@@ -904,7 +977,7 @@ function AccountPage({ user, firebaseReady, onSignOut, onSyncRetry, theme, setTh
 
 function PageIntro({ eyebrow, title, description }) {
   return <section className="info-hero page-wrap" data-reveal>
-    <p className="eyebrow"><span className="eyebrow-dot" /> {eyebrow}</p>
+    <p className="eyebrow">{eyebrow}</p>
     <h1>{title}</h1>
     <p>{description}</p>
   </section>;
@@ -913,13 +986,13 @@ function PageIntro({ eyebrow, title, description }) {
 function InfoPage({ kind }) {
   const content = {
     about: {
-      eyebrow: "WHY THIS SHELF EXISTS",
-      title: <>A little more room<br /><em>to understand.</em></>,
-      description: "Study Shelf brings trusted reading, a calm study map, and your own learning space together—without pretending that learning can be reduced to a streak.",
+      eyebrow: "CREDITS & PHILOSOPHY",
+      title: <>Study Shelf &amp;<br /><em>its makers.</em></>,
+      description: "Study Shelf is created by Tanush Saha to unify trusted textbooks, direct chapter PDFs, and calm syllabus tracking—paired with Aarush Samal's interactive trigonometry suite inside the signed-in workspace.",
       sections: [
-        ["Find a reliable starting point", "Discover official NCERT textbooks and books that their publishers make openly available. Each reading link takes you to the source."],
-        ["Keep a thread, not a score", "Save titles and use the syllabus checklist to remember where you want to return. Your progress is personal, and it is not an exam prediction."],
-        ["Use trusted sources", "Open textbooks and official exam resources link to their publishers or exam authorities. Check the source's terms and current syllabus."],
+        ["Study Shelf — Created by Tanush Saha", "Designed and engineered by Tanush Saha: chapter-indexed NCERT books, GitHub IIT-JEE Chemistry Vault, JEE/NEET archive bridges, Chem Matrix, NTA CBT simulator, 3D active-recall cards, and Focus Studio."],
+        ["Trigo Lab & trigo.dpsgv — Created by Aarush Samal", "Visual Trigonometry, Unit Circle explorer, SOHCAHTOA triangle solver, and the integrated trigo.dpsgv portal are authored by Aarush Samal and unlocked inside the signed-in Workspace (/dashboard/trigo)."],
+        ["Direct sources, zero hunting", "Every textbook, coaching module, PYQ compilation, and formula sheet links cleanly to its chapter PDF or verified publisher archive without clutter."],
       ],
     },
     privacy: {
@@ -957,11 +1030,34 @@ function InfoPage({ kind }) {
 
 function BookDetailPage() {
   const { id } = useParams();
-  const { savedIds, toggleSaved } = useStudy();
+  const { savedIds, toggleSaved, openQuickReader } = useStudy();
   const book = [...publicTextbooks, ...openBooks].find((item) => item.id === id);
+  const [chapterFilter, setChapterFilter] = useState("");
+  const [inlineChapterIdx, setInlineChapterIdx] = useState(null);
+  const chapters = useMemo(() => getBookIndex(book), [book]);
+
+  useEffect(() => {
+    setChapterFilter("");
+    setInlineChapterIdx(null);
+  }, [id]);
+
   if (!book) return <NotFoundPage />;
   const sourceUrl = book.publicPath ? `${import.meta.env.BASE_URL}${book.publicPath}` : book.href;
   const saved = savedIds.includes(book.id);
+  const bookDownloadUrl = getBookDownloadUrl(book, chapters[0] || null);
+  const bookSameOrigin = isSameOriginDownload(bookDownloadUrl);
+  const bookIsRar = Boolean(bookDownloadUrl && /\.rar(\b|&|$)/i.test(bookDownloadUrl));
+  const filteredChapters = chapters.filter((ch) =>
+    `${ch.number} ${ch.title} ${ch.part || ""}`.toLowerCase().includes(chapterFilter.trim().toLowerCase()),
+  );
+  const activeInlineChapter = inlineChapterIdx !== null ? chapters[inlineChapterIdx] : null;
+  const activeInlineEmbed = activeInlineChapter
+    ? activeInlineChapter.inAppProxyUrl || activeInlineChapter.embedUrl
+    : null;
+  const activeInlineDownload = activeInlineChapter ? getBookDownloadUrl(book, activeInlineChapter) : null;
+  const activeInlineSameOrigin = isSameOriginDownload(activeInlineDownload);
+  const activeInlineIsRar = Boolean(activeInlineDownload && /\.rar(\b|&|$)/i.test(activeInlineDownload));
+
   return <section className="book-detail page-wrap" data-reveal>
     <Link className="back-link" to="/library">← Back to the open library</Link>
     <div className="book-detail-grid">
@@ -969,23 +1065,177 @@ function BookDetailPage() {
         <span>{book.publisher}</span><strong>{book.cover}</strong><i>✳</i><small>{book.level}</small>
       </div>
       <div className="book-detail-copy">
-        <p className="eyebrow"><span className="eyebrow-dot" /> {book.type === "official" ? "OFFICIAL SOURCE"
+        <p className="eyebrow">{book.type === "official" ? "OFFICIAL SOURCE"
           : book.type === "reference" ? "REFERENCE BOOK · EDITION SEARCH" : "OPEN / THIRD-PARTY RESOURCE"} · {getBookSubjects(book).join(" · ").toUpperCase()}</p>
-        <h1>{book.title}</h1>        <p className="book-detail-author">By {book.author} · {book.level} · {book.track} · {book.language || "Language not specified"}</p>
+        <h1>{book.title}</h1>
+        <p className="book-detail-author">By {book.author} · {book.level} · {book.track} · {chapters.length} Chapters Indexed</p>
         <p className="book-detail-description">{book.description}</p>
         <div className="book-detail-actions">
-          <a className="hero-cta" href={sourceUrl} target="_blank" rel="noopener noreferrer">{book.source || "Open the publisher source"} <span>↗</span></a>
+          <button
+            type="button"
+            className="hero-cta"
+            onClick={() => openQuickReader(book, chapters[0] || null)}
+          >
+            Read Inside App <span>↗</span>
+          </button>
+          {bookDownloadUrl && (
+            <a
+              className="hero-secondary-link book-download-link"
+              href={bookDownloadUrl}
+              download={bookSameOrigin ? "" : undefined}
+              target={bookSameOrigin ? undefined : "_blank"}
+              rel={bookSameOrigin ? undefined : "noopener noreferrer"}
+              onClick={() => soundEngine.playClick()}
+            >
+              {bookIsRar ? "Download RAR ↓" : "Download Book ↓"}
+            </a>
+          )}
+          {book.directDriveUrl && (
+            <a className="hero-secondary-link" href={book.directDriveUrl} target="_blank" rel="noopener noreferrer">
+              Direct Google Drive ↗
+            </a>
+          )}
+          <a className="hero-secondary-link" href={sourceUrl} target="_blank" rel="noopener noreferrer">
+            {book.source || "Open Publisher Source"} ↗
+          </a>
           <button className={`bookmark-button ${saved ? "is-saved" : ""}`} onClick={() => toggleSaved(book)} aria-pressed={saved}>
             {saved ? "Saved to your shelf ✳" : "Save this book ＋"}
           </button>
         </div>
-        <aside className="source-disclaimer"><strong>Opens on an external website</strong><p>Study Shelf does not host this book. Confirm the publisher, license, language, and current availability on the source website before reading or downloading.</p>
+        <aside className="source-disclaimer"><strong>Direct Chapter Index &amp; In-App Reader</strong><p>Select any chapter below to view its PDF right inside Study Shelf, or download directly in one click.</p>
           <span>{book.publisher} · {book.href}</span></aside>
       </div>
     </div>
+
+    {/* Inline Book Reader if a chapter is selected */}
+    {activeInlineChapter && (
+      <section className="detail-inline-reader">
+        <div className="detail-inline-reader-head">
+          <div>
+            <span className="eyebrow">IN-APP CHAPTER READER · CH {activeInlineChapter.number}</span>
+            <h3>{activeInlineChapter.title}</h3>
+          </div>
+          <div className="detail-inline-reader-actions">
+            {activeInlineDownload && (
+              <a
+                href={activeInlineDownload}
+                download={activeInlineSameOrigin ? "" : undefined}
+                target={activeInlineSameOrigin ? undefined : "_blank"}
+                rel={activeInlineSameOrigin ? undefined : "noopener noreferrer"}
+                className="reader-action-cta"
+              >
+                {activeInlineIsRar ? "Download RAR ↓" : "Download PDF ↓"}
+              </a>
+            )}
+            <a
+              href={activeInlineChapter.pdfUrl || activeInlineChapter.portalUrl || sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="reader-action-secondary"
+            >
+              Open Source ↗
+            </a>
+            <button
+              type="button"
+              className="reader-nav-btn"
+              onClick={() => setInlineChapterIdx(null)}
+            >
+              Close Reader ✕
+            </button>
+          </div>
+        </div>
+        {activeInlineEmbed ? (
+          <iframe
+            key={activeInlineEmbed}
+            src={activeInlineEmbed}
+            title={activeInlineChapter.title}
+            className="detail-inline-iframe"
+            allow="autoplay; fullscreen"
+          />
+        ) : (
+          <div className="detail-inline-external">
+            <p>{activeInlineChapter.note || book.description}</p>
+            <a
+              href={activeInlineChapter.portalUrl || sourceUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hero-cta"
+            >
+              Open {activeInlineChapter.title} ↗
+            </a>
+          </div>
+        )}
+      </section>
+    )}
+
+    {/* Full Chapter Index */}
+    <section className="detail-chapter-index">
+      <div className="dashboard-section-heading">
+        <div>
+          <p className="eyebrow">BOOK INDEX · {chapters.length} CHAPTERS</p>
+          <h2>Jump directly to any <em>chapter.</em></h2>
+        </div>
+        <input
+          type="search"
+          value={chapterFilter}
+          onChange={(e) => setChapterFilter(e.target.value)}
+          placeholder="Filter chapters by title or part..."
+          className="detail-chapter-search"
+        />
+      </div>
+      <div className="detail-chapter-grid">
+        {filteredChapters.map((ch, idx) => {
+          const realIdx = chapters.indexOf(ch);
+          const chDownloadUrl = getBookDownloadUrl(book, ch);
+          const chSameOrigin = isSameOriginDownload(chDownloadUrl);
+          const chIsRar = Boolean(chDownloadUrl && /\.rar(\b|&|$)/i.test(chDownloadUrl));
+          return (
+            <div key={`${ch.number}-${ch.title}-${idx}`} className="launcher-chapter-row">
+              <button
+                type="button"
+                className="launcher-chapter-main"
+                onClick={() => {
+                  soundEngine.playClick();
+                  setInlineChapterIdx(realIdx);
+                }}
+              >
+                <span className="launcher-ch-num">{ch.number}</span>
+                <span className="launcher-ch-copy">
+                  <strong>{ch.title}</strong>
+                  <small>{ch.part || book.publisher}{ch.inAppProxyUrl || ch.embedUrl ? " · In-App PDF" : " · Direct Link"}</small>
+                </span>
+                <span className="launcher-ch-go">Read →</span>
+              </button>
+              <button
+                type="button"
+                className="launcher-ch-dl"
+                onClick={() => openQuickReader(book, ch)}
+                title="Open in full reader modal"
+              >
+                ⤢
+              </button>
+              {chDownloadUrl && (
+                <a
+                  href={chDownloadUrl}
+                  download={chSameOrigin ? "" : undefined}
+                  target={chSameOrigin ? undefined : "_blank"}
+                  rel={chSameOrigin ? undefined : "noopener noreferrer"}
+                  className="launcher-ch-dl"
+                  title={`Download ${ch.title}`}
+                  onClick={() => soundEngine.playClick()}
+                >
+                  {chIsRar ? "RAR ↓" : chSameOrigin ? "PDF ↓" : "GET ↓"}
+                </a>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </section>
+
     <section className="related-books"><div className="dashboard-section-heading"><div><p className="eyebrow">KEEP FOLLOWING THE THREAD</p><h2>More from this <em>shelf.</em></h2></div><Link to="/library">Browse everything ↗</Link></div>
       <div className="book-grid">{[...publicTextbooks, ...openBooks].filter((item) => item.id !== book.id && item.track === book.track).slice(0, 3)
-        .map((item, index) => <BookCard key={item.id} book={item} saved={savedIds.includes(item.id)} onToggle={toggleSaved} style={{ "--card-index": index }} />)}</div>
+        .map((item, index) => <BookCard key={item.id} book={item} saved={savedIds.includes(item.id)} onToggle={toggleSaved} onQuickRead={openQuickReader} style={{ "--card-index": index }} />)}</div>
     </section>
   </section>;
 }
@@ -1000,6 +1250,7 @@ function HomeRoute() {
   const navigate = useNavigate();
   return <HomePage savedCount={study.savedIds.length} savedIds={study.savedIds} onToggleSaved={study.toggleSaved}
     completedCount={study.completedCount} user={study.user} onQuickRead={study.openQuickReader}
+    onInspectVolume={(bookId) => navigate(`/book/${bookId}`)}
     onChooseTrack={(stream) => {
       study.setTrackFilter(stream);
       navigate("/dashboard/progress");
@@ -1035,15 +1286,24 @@ function TrigoRoute() {
   return <TrigoStudio />;
 }
 
+function DrillRoute() {
+  return <CBTDrill />;
+}
+
+function ChemRoute() {
+  return <ChemNexus />;
+}
+
 function AuthRoute({ mode }) {
   const study = useStudy();
   const location = useLocation();
   const navigate = useNavigate();
   const from = location.state?.from?.pathname || "/dashboard";
+  const wantsTrigo = from === "/dashboard/trigo";
   if (study.user && !study.user.isAnonymous) return <Navigate to={from} replace />;
   return <div className="auth-page">
-    <div className="auth-page-note"><p className="eyebrow">YOUR SPACE, YOUR PACE</p><h1>A shelf that<br /><em>knows your place.</em></h1>
-      <p>Save a good source. Keep a little progress. Come back when you’re ready.</p></div>
+    <div className="auth-page-note"><p className="eyebrow">YOUR SPACE, YOUR PACE</p><h1>{wantsTrigo ? <>Sign in for<br /><em>Trigo Lab.</em></> : <>A shelf that<br /><em>knows your place.</em></>}</h1>
+      <p>{wantsTrigo ? "Sign in to open Trigo Lab & trigo.dpsgv (by Aarush Samal) alongside your saved books, 3D flashcards, and study notes." : "Save a good source, write private book notes, flip 3D recall cards, and unlock Trigo Lab by Aarush Samal."}</p></div>
     <AuthDialog services={study.firebaseServices} currentUser={study.user} connectionError={study.syncError}
       onRetry={study.retryFirebase} initialMode={mode}
       onClose={() => navigate("/", { replace: true })}
@@ -1067,18 +1327,19 @@ function DashboardLayout() {
   const navItems = [
     ["/dashboard", "Overview", "⌂", true],
     ["/dashboard/library", "My library", "▤"],
-    ["/dashboard/progress", "Study progress", "↗"],
+    ["/dashboard/progress", "Study map & Focus", "↗"],
+    ["/dashboard/trigo", "Trigo Lab (Aarush)", "△"],
     ["/dashboard/settings", "Settings", "⚙"],
   ];
   return <div className="dashboard-shell">
     <aside className="dashboard-sidebar" aria-label="Workspace navigation">
-      <Link to="/dashboard" className="sidebar-brand"><span className="brand-icon">s.</span><span>your workspace<small>STUDY SHELF</small></span></Link>
+      <Link to="/dashboard" className="sidebar-brand"><span className="brand-icon">s.</span><span>your workspace<small>STUDY SHELF · TANUSH SAHA</small></span></Link>
       <p className="sidebar-label">YOUR SPACE</p>
       <nav>{navItems.map(([path, label, icon, exact]) => <Link key={path} to={path}
         className={`sidebar-link ${location.pathname === path || (!exact && location.pathname.startsWith(`${path}/`)) ? "is-active" : ""}`}
         aria-current={location.pathname === path ? "page" : undefined}><span aria-hidden="true">{icon}</span>{label}</Link>)}</nav>
       <div className="sidebar-bottom"><Link to="/library">Discover books <span>↗</span></Link>
-        <p><span className="eyebrow-dot" /> PRIVATE TO YOUR ACCOUNT</p></div>
+        <p>TRIGO LAB BY AARUSH SAMAL</p></div>
     </aside>
     <div className="dashboard-main">
       <header className="dashboard-topbar">
@@ -1105,17 +1366,18 @@ function DashboardLayout() {
 }
 
 function DashboardOverviewRoute() {
-  const { user, savedIds, completedIds, completedCount } = useStudy();
+  const { user, savedIds, completedIds, completedCount, firebaseReady, syncError } = useStudy();
   const totalUnits = courses.reduce((sum, course) => sum + course.units.length, 0);
   const completion = totalUnits ? Math.round((completedCount / totalUnits) * 100) : 0;
   const activeSubjects = [...new Set(courses.filter((course) => course.units.some((unit) => completedIds.includes(unit.id)))
     .map((course) => course.subject))];
 
   return <>
-    <DashboardPage user={user} savedCount={savedIds.length} completedIds={completedIds} completedCount={completedCount} />
+    <DashboardPage user={user} savedCount={savedIds.length} completedIds={completedIds} completedCount={completedCount}
+      firebaseReady={firebaseReady} syncError={syncError} />
     <section className="dashboard-insights page-wrap">
       <div className="dashboard-section-heading"><div><p className="eyebrow">YOUR MOMENTUM</p><h2>Small steps add <em>up.</em></h2></div>
-        <Link to="/dashboard/progress">Open study progress ↗</Link></div>
+        <Link to="/dashboard/progress">Open study progress &amp; 3D flashcards ↗</Link></div>
       <div className="insight-grid">
         <Card className="insight-card"><span>OVERALL STUDY MAP</span>
           <div className="progress-ring" role="img" aria-label={`${completion}% of study topics complete`}
@@ -1126,7 +1388,7 @@ function DashboardOverviewRoute() {
           <p>{activeSubjects.length ? activeSubjects.join(" · ") : "Your first subject is waiting for you."}</p></Card>
         <Card className="insight-card insight-saved"><span>SAVED FOR LATER</span>
           <strong>{savedIds.length.toString().padStart(2, "0")}</strong>
-          <p>{savedIds.length ? "Titles kept close in your personal library." : "Save useful books from Discover and find them here."}</p>
+          <p>{savedIds.length ? "Titles & study notes in your personal library." : "Save useful books from Library and find them here."}</p>
           <Link to="/dashboard/library">Open your saved books ↗</Link>
         </Card>
       </div>
@@ -1135,15 +1397,20 @@ function DashboardOverviewRoute() {
 }
 
 function DashboardLibraryRoute() {
-  const { savedIds, toggleSaved, openQuickReader } = useStudy();
-  return <BookPage savedIds={savedIds} onToggleSaved={toggleSaved} onQuickRead={openQuickReader} privateLibrary />;
+  const { savedIds, toggleSaved, openQuickReader, savedBookNotes, saveBookNote } = useStudy();
+  return <BookPage savedIds={savedIds} onToggleSaved={toggleSaved} onQuickRead={openQuickReader}
+    privateLibrary initialSavedOnly={savedIds.length > 0}
+    savedBookNotes={savedBookNotes} onSaveBookNote={saveBookNote} />;
 }
 
 function DashboardProgressRoute() {
+  const navigate = useNavigate();
   const { trackFilter, setTrackFilter, completedIds, toggleUnit, user, navigateToLogin, savedIds, bookProgress, updateBookProgress } = useStudy();
   return <>
     <TopicPage trackFilter={trackFilter} onTrackChange={setTrackFilter} completedIds={completedIds}
       onToggle={toggleUnit} firebaseUser={user} onSignIn={navigateToLogin} />
+    <FlashcardDeck3D userId={user?.uid} />
+    <FocusStudio onSearchSources={(query) => navigate(`/library?q=${encodeURIComponent(query)}`)} />
     <BookProgressPanel savedIds={savedIds} records={bookProgress} onChange={updateBookProgress} />
   </>;
 }
@@ -1191,8 +1458,15 @@ function App() {
   const [savedIds, setSavedIds] = useState(guestProfile.savedBookIds);
   const [completedIds, setCompletedIds] = useState(guestProfile.completedUnitIds);
   const [bookProgress, setBookProgress] = useState({});
+  const [savedBookNotes, setSavedBookNotes] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem("study-shelf-book-notes:guest") || "{}");
+    } catch {
+      return {};
+    }
+  });
   const [isCmdOpen, setIsCmdOpen] = useState(false);
-  const [quickReadBook, setQuickReadBook] = useState(null);
+  const [quickReadState, setQuickReadState] = useState(null);
   const [isAudioMuted, setIsAudioMuted] = useState(() => soundEngine.isMuted());
 
   // Fixed entered state: respect session persistence and don't trap deep link reloads
@@ -1311,6 +1585,16 @@ function App() {
             services.collection(services.db, "users", currentUser.uid, "bookProgress"),
           );
           const nextBookProgress = Object.fromEntries(bookProgressSnapshot.docs.map((entry) => [entry.id, entry.data()]));
+          const cloudNotes = Object.fromEntries(
+            legacySavedSnapshot.docs
+              .map((entry) => [entry.id, entry.data()?.note || ""])
+              .filter(([, n]) => Boolean(n)),
+          );
+          let localNotes = {};
+          try {
+            localNotes = JSON.parse(localStorage.getItem(`study-shelf-book-notes:${currentUser.uid}`) || "{}");
+          } catch {}
+          setSavedBookNotes({ ...localNotes, ...cloudNotes });
           const legacySavedIds = legacySavedSnapshot.docs.map((savedBook) => savedBook.id);
           const nextSaved = [...new Set([
             ...(Array.isArray(cloudProfile.savedBookIds) ? cloudProfile.savedBookIds : []),
@@ -1367,12 +1651,38 @@ function App() {
   }
 
   function toggleSaved(book) {
-    const next = savedIds.includes(book.id)
+    const isRemoving = savedIds.includes(book.id);
+    const next = isRemoving
       ? savedIds.filter((id) => id !== book.id)
       : [...savedIds, book.id];
     setSavedIds(next);
     if (!user) guestProfileRef.current = { ...guestProfileRef.current, savedBookIds: next };
     void persistProfile({ savedBookIds: next });
+    if (isRemoving && user && firebaseServices && firebaseReady) {
+      void firebaseServices.deleteDoc(firebaseServices.doc(firebaseServices.db, "users", user.uid, "savedBooks", book.id)).catch(() => {});
+    }
+  }
+
+  async function saveBookNote(bookId, note) {
+    const cleaned = String(note || "").slice(0, 1000);
+    setSavedBookNotes((prev) => {
+      const next = { ...prev, [bookId]: cleaned };
+      try {
+        localStorage.setItem(`study-shelf-book-notes:${user?.uid || "guest"}`, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    if (user && firebaseServices && firebaseReady) {
+      try {
+        await firebaseServices.setDoc(
+          firebaseServices.doc(firebaseServices.db, "users", user.uid, "savedBooks", bookId),
+          { note: cleaned, updatedAt: firebaseServices.serverTimestamp() },
+          { merge: true },
+        );
+      } catch (err) {
+        setSyncError(`Could not save note to cloud: ${err.message}`);
+      }
+    }
   }
 
   function toggleUnit(unitId) {
@@ -1465,15 +1775,17 @@ function App() {
       "/coaching": "Coaching Material — Study Shelf",
       "/pyq": "Past papers — Study Shelf",
       "/tests": "Mock Test Series — Study Shelf",
-      "/trigo": "Trigo Lab & Unit Circle — Study Shelf",
-      "/about": "About — Study Shelf",
+      "/drill": "CBT Exam Drill & Sprint — Study Shelf",
+      "/chem": "Chem Matrix & Periodic Table — Study Shelf",
+      "/about": "About & Credits — Study Shelf",
       "/privacy": "Privacy — Study Shelf",
       "/terms": "Terms — Study Shelf",
       "/login": "Sign in — Study Shelf",
       "/signup": "Create your workspace — Study Shelf",
       "/dashboard": "Your workspace — Study Shelf",
       "/dashboard/library": "Your library — Study Shelf",
-      "/dashboard/progress": "Study progress — Study Shelf",
+      "/dashboard/progress": "Study map & 3D Cards — Study Shelf",
+      "/dashboard/trigo": "Trigo Lab (by Aarush Samal) — Study Shelf",
       "/dashboard/settings": "Workspace settings — Study Shelf",
     };
     document.title = titles[location.pathname] || (location.pathname.startsWith("/book/") ? "Book details — Study Shelf" : "Page not found — Study Shelf");
@@ -1481,10 +1793,11 @@ function App() {
 
   const studyValue = {
     user, firebaseServices, firebaseReady, syncError, savedIds, completedIds, bookProgress, completedCount,
+    savedBookNotes, saveBookNote,
     trackFilter, setTrackFilter, toggleSaved, toggleUnit, onSignOut: handleSignOut,
     deleteAccount, persistProfile, updateBookProgress,
     updateDisplayName,
-    openQuickReader: (book) => setQuickReadBook(book),
+    openQuickReader: (book, chapter = null) => setQuickReadState({ book, chapter }),
     retryFirebase: () => { setSyncError(""); setFirebaseReady(false); setConnectionAttempt((value) => value + 1); },
     theme, setTheme, navigateToLogin: () => navigate("/login"),
   };
@@ -1538,19 +1851,13 @@ function App() {
           <Footer user={user} onReplayIntro={handleReplayIntro} />
           <CommandPalette isOpen={isCmdOpen} onClose={() => setIsCmdOpen(false)} />
           <QuickReaderModal
-            book={quickReadBook}
-            isOpen={Boolean(quickReadBook)}
-            onClose={() => setQuickReadBook(null)}
-            isSaved={savedIds.includes(quickReadBook?.id)}
+            book={quickReadState?.book || null}
+            initialChapter={quickReadState?.chapter || null}
+            isOpen={Boolean(quickReadState?.book)}
+            onClose={() => setQuickReadState(null)}
+            isSaved={savedIds.includes(quickReadState?.book?.id)}
             onToggleSaved={toggleSaved}
           />
-          <div className="firebase-status" aria-live="polite">
-            <span className={`status-dot ${firebaseConfigured && user && firebaseReady && !syncError ? "status-live" : ""}`} />
-            {firebaseConfigured
-              ? user ? firebaseReady ? "Signed in · cloud sync on" : "Syncing your free account…"
-                : "Guest shelf · sign in to sync"
-              : "Guest mode · saved on this browser"}
-          </div>
         </>
       ) : (
         <EntrySequence onEnter={handleEntry} />
@@ -1573,7 +1880,9 @@ const router = createBrowserRouter([{
     { path: "coaching", element: <CoachingRoute /> },
     { path: "pyq", element: <PYQRoute /> },
     { path: "tests", element: <TestSeriesRoute /> },
-    { path: "trigo", element: <TrigoRoute /> },
+    { path: "drill", element: <DrillRoute /> },
+    { path: "trigo", element: <Navigate to="/dashboard/trigo" replace /> },
+    { path: "chem", element: <ChemRoute /> },
     { path: "community", element: <Navigate to="/library" replace /> },
     { path: "book/:id", element: <BookDetailPage /> },
     { path: "about", element: <InfoPage kind="about" /> },
@@ -1590,6 +1899,7 @@ const router = createBrowserRouter([{
           { index: true, element: <DashboardOverviewRoute /> },
           { path: "library", element: <DashboardLibraryRoute /> },
           { path: "progress", element: <DashboardProgressRoute /> },
+          { path: "trigo", element: <TrigoRoute /> },
           { path: "shelf", element: <Navigate to="/dashboard/library" replace /> },
           { path: "settings", element: <SettingsRoute /> },
         ],

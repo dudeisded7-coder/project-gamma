@@ -1,7 +1,9 @@
 import React, { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
-import { Card, Badge } from "../components/ui.jsx";
+import { Card } from "../components/ui.jsx";
+import { ResourceSubNav } from "../components/ResourceSubNav.jsx";
 import { openBooks } from "../books.js";
+import { getBookDownloadUrl, isSameOriginDownload } from "../data/bookIndexes.js";
 import { soundEngine } from "../utils/audio.js";
 
 const TESTS = [
@@ -55,41 +57,47 @@ export function TestSeries({ onQuickRead }) {
   return (
     <section className="page-wrap test-series" data-reveal>
       <div className="section-inner">
-        {/* Heading */}
+        <ResourceSubNav />
         <div className="dashboard-section-heading">
           <div>
-            <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "8px" }}>
-              <p className="eyebrow" style={{ margin: 0 }}>EXAM PRACTICE // CBT SIMULATORS &amp; MOCKS</p>
-              <Badge variant="accent">3-HOUR TIMED TEST PAPERS</Badge>
-            </div>
+            <p className="eyebrow">EXAM PRACTICE · CBT SIMULATORS &amp; ALL-INDIA MOCKS</p>
             <h1>Full-length mock tests<br /><em>that predict your rank.</em></h1>
             <p>
-              Authentic computer-based test (CBT) simulators, ALLEN Leader test papers, Resonance AITS, and NTA full-syllabus exam replicates for JEE Main, JEE Advanced, and NEET.
+              Authentic computer-based test (CBT) simulators, ALLEN Leader test papers, Narayana &amp; Sri Chaitanya grand tests, Resonance AITS, and PW Rankers papers.
             </p>
           </div>
+          <Link to="/drill" className="hero-cta" onClick={() => soundEngine.playClick()}>
+            Launch In-App CBT Drill →
+          </Link>
         </div>
 
-        {/* Filters */}
-        <div className="panel" style={{ marginBottom: "2rem", padding: "1.5rem", borderRadius: "1.25rem", background: "var(--card)" }}>
-          <div style={{ display: "flex", gap: "0.75rem", flexWrap: "wrap", alignItems: "center" }}>
-            <span className="label" style={{ fontSize: "0.75rem", fontFamily: "var(--mono)", color: "var(--muted)" }}>EXAM FORMAT</span>
+        <div className="archive-quick-strip">
+          <Link to="/drill" className="archive-strip-link" onClick={() => soundEngine.playClick()}>
+            <span>IN-APP CBT ENGINE</span><strong>Start Timed NTA Drill (+4/-1) →</strong>
+          </Link>
+          <a href="https://drive.google.com/drive/folders/1SUir2hhGur6GuNLg0nTjWLzYQMKiUFcs?usp=sharing" target="_blank" rel="noopener noreferrer" className="archive-strip-link">
+            <span>DIRECT DRIVE</span><strong>MathonGo JEE Tests ↗</strong>
+          </a>
+          <a href="https://jeearchive.in/testseries/allen-test-series" target="_blank" rel="noopener noreferrer" className="archive-strip-link">
+            <span>JEE ARCHIVE</span><strong>ALLEN JEE Tests ↗</strong>
+          </a>
+          <a href="https://drive.google.com/drive/folders/1iLxvNB-g0-wv0EtpvDO4SElRiK0WL_Bh?usp=drive_link" target="_blank" rel="noopener noreferrer" className="archive-strip-link">
+            <span>DIRECT DRIVE</span><strong>PW NEET Test Series ↗</strong>
+          </a>
+          <a href="https://drive.google.com/drive/folders/1AhtqEsljlaJoht7XpppDsAo-vQgEO14m?usp=sharing" target="_blank" rel="noopener noreferrer" className="archive-strip-link">
+            <span>DIRECT DRIVE</span><strong>Aakash AIATS Drive ↗</strong>
+          </a>
+        </div>
+
+        <div className="resource-filter-panel">
+          <div className="resource-filter-row">
+            <span className="resource-filter-label">EXAM FORMAT</span>
             {TESTS.map((t) => (
               <button
                 key={t.id}
                 type="button"
-                className={`chip ${testFilter === t.id ? "is-active" : ""}`}
+                className={`resource-chip ${testFilter === t.id ? "is-active" : ""}`}
                 onClick={() => { soundEngine.playClick(); setTestFilter(t.id); }}
-                style={{
-                  padding: "0.4rem 1rem",
-                  borderRadius: "999px",
-                  border: "1px solid",
-                  borderColor: testFilter === t.id ? "var(--accent)" : "var(--border)",
-                  background: testFilter === t.id ? "rgba(215,173,120,0.15)" : "transparent",
-                  color: testFilter === t.id ? "var(--accent)" : "var(--ink)",
-                  cursor: "pointer",
-                  fontSize: "0.82rem",
-                  fontFamily: "var(--mono)",
-                }}
               >
                 {t.label}
               </button>
@@ -100,82 +108,82 @@ export function TestSeries({ onQuickRead }) {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search test series, institute..."
-              style={{
-                marginLeft: "auto",
-                padding: "0.45rem 1.1rem",
-                borderRadius: "999px",
-                border: "1px solid var(--border)",
-                background: "rgba(255,255,255,0.02)",
-                color: "var(--ink)",
-                fontSize: "0.85rem",
-                minWidth: "220px",
-              }}
+              className="resource-search-input"
             />
           </div>
         </div>
 
-        {/* Counter */}
-        <div style={{ marginBottom: "1.5rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+        <div className="resource-counter-bar">
           <span className="eyebrow">{items.length} TEST SERIES &amp; PRACTICE SUITES</span>
-          <span style={{ fontSize: "0.8rem", color: "var(--muted)", fontFamily: "var(--mono)" }}>
-            NTA CBT Compliant Format
-          </span>
+          <Link to="/drill" className="launcher-detail-link" onClick={() => soundEngine.playClick()}>
+            Open Timed NTA Simulator →
+          </Link>
         </div>
 
-        {/* Grid */}
-        <div className="book-grid test-grid" style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(290px, 1fr))", gap: "1.5rem" }}>
+        <div className="resource-grid">
           {items.length === 0 ? (
-            <div className="ui-empty-state" style={{ gridColumn: "1 / -1", textAlign: "center", padding: "3rem" }}>
-              <span aria-hidden="true" style={{ fontSize: "2rem" }}>✳</span>
+            <div className="ui-empty-state resource-empty-span">
+              <span aria-hidden="true">✳</span>
               <h2>No mock tests match your filter.</h2>
               <p>Choose another exam format or reset the search filter.</p>
             </div>
           ) : (
-            items.map((book) => (
-              <Card key={book.id} className="test-card" style={{ borderRadius: "1rem", padding: "1.5rem", background: "var(--card)", border: "1px solid rgba(255,255,255,0.08)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
-                <div>
-                  <div style={{ display: "flex", alignItems: "center", gap: "0.6rem", marginBottom: "0.75rem" }}>
-                    <span style={{ fontSize: "0.65rem", textTransform: "uppercase", letterSpacing: "0.15em", color: "#38bdf8", border: "1px solid rgba(56,189,248,0.3)", padding: "0.2rem 0.6rem", borderRadius: "999px", background: "rgba(56,189,248,0.08)", fontFamily: "var(--mono)" }}>
-                      CBT MOCK TEST
+            items.map((book) => {
+              const dlUrl = getBookDownloadUrl(book);
+              const isRar = Boolean(dlUrl && /\.rar(\b|&|$)/i.test(dlUrl));
+              return (
+                <Card key={book.id} className="resource-card">
+                  <div>
+                    <div className="resource-kicker-line">
+                      <span>CBT MOCK TEST</span>
+                      {book.examFocus?.length ? <span>· {book.examFocus.join(" / ")}</span> : null}
+                      <span className="resource-pub-right">{book.publisher}</span>
+                    </div>
+
+                    <h3 className="resource-card-title">{book.title}</h3>
+                    <p className="resource-card-desc">{book.description}</p>
+                  </div>
+
+                  <div className="resource-card-footer">
+                    <span className="resource-card-meta">
+                      {book.subject} · {book.level}
                     </span>
-                    {(book.examFocus || []).map((ex) => (
-                      <Badge key={ex} variant="accent" style={{ fontSize: "0.65rem", padding: "0.2rem 0.5rem" }}>{ex}</Badge>
-                    ))}
-                    <Badge variant="default" style={{ marginLeft: "auto", fontSize: "0.65rem" }}>{book.publisher}</Badge>
-                  </div>
-
-                  <h3 style={{ margin: "0 0 0.5rem 0", fontSize: "1.08rem", lineHeight: "1.35", color: "var(--ink)" }}>{book.title}</h3>
-                  <p style={{ margin: "0 0 1rem 0", fontSize: "0.82rem", color: "var(--muted)", lineHeight: "1.5" }}>{book.description}</p>
-                </div>
-
-                <div style={{ borderTop: "1px solid rgba(255,255,255,0.06)", paddingTop: "0.85rem", display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                  <span style={{ fontSize: "0.72rem", color: "var(--muted)", fontFamily: "var(--mono)" }}>
-                    {book.subject} · {book.level}
-                  </span>
-                  <div style={{ display: "flex", gap: "8px" }}>
-                    {onQuickRead && (
-                      <button
-                        type="button"
-                        onClick={() => { soundEngine.playClick(); onQuickRead(book); }}
-                        style={{ background: "none", border: "1px solid var(--border)", color: "var(--ink)", borderRadius: "999px", padding: "0.35rem 0.75rem", fontSize: "0.75rem", cursor: "pointer" }}
+                    <div className="resource-card-actions">
+                      {onQuickRead && (
+                        <button
+                          type="button"
+                          onClick={() => { soundEngine.playClick(); onQuickRead(book); }}
+                          className="quick-preview-btn is-primary"
+                        >
+                          Read / Index
+                        </button>
+                      )}
+                      {dlUrl && (
+                        <a
+                          href={dlUrl}
+                          download={isSameOriginDownload(dlUrl) ? "" : undefined}
+                          target={isSameOriginDownload(dlUrl) ? undefined : "_blank"}
+                          rel={isSameOriginDownload(dlUrl) ? undefined : "noopener noreferrer"}
+                          className="resource-dl-btn"
+                          onClick={() => soundEngine.playClick()}
+                        >
+                          {isRar ? "RAR ↓" : "Download ↓"}
+                        </a>
+                      )}
+                      <a
+                        href={book.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="resource-open-link"
+                        onClick={() => soundEngine.playClick()}
                       >
-                        Info
-                      </button>
-                    )}
-                    <a
-                      href={book.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="hero-cta"
-                      onClick={() => soundEngine.playClick()}
-                      style={{ fontSize: "0.75rem", padding: "0.35rem 0.9rem" }}
-                    >
-                      {book.source ? `${book.source} ↗` : "Start Test ↗"}
-                    </a>
+                        {book.source ? `${book.source} ↗` : "Open ↗"}
+                      </a>
+                    </div>
                   </div>
-                </div>
-              </Card>
-            ))
+                </Card>
+              );
+            })
           )}
         </div>
       </div>

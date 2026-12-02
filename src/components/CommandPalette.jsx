@@ -22,16 +22,16 @@ export function CommandPalette({ isOpen, onClose }) {
 
   // Static navigation actions
   const quickActions = [
-    { id: "act-home", title: "Home — Cosmos Portal", category: "Navigation", path: "/", icon: "⌂" },
-    { id: "act-library", title: "Discover — Books & Open Library", category: "Navigation", path: "/library", icon: "▤" },
-    { id: "act-drill", title: "CBT Drill — NTA Mock Exam Simulator", category: "Simulator", path: "/drill", icon: "⚡" },
-    { id: "act-chem", title: "Chem Nexus — Periodic Matrix & Flame Lab", category: "Tools", path: "/chem", icon: "🧪" },
-    { id: "act-trigo", title: "Interactive Trigo Lab & Unit Circle", category: "Tools", path: "/trigo", icon: "📐" },
-    { id: "act-notes", title: "Notes Library & Formula Sheets", category: "Navigation", path: "/notes", icon: "∑" },
-    { id: "act-coaching", title: "Coaching Material (Allen, PW, Reso)", category: "Navigation", path: "/coaching", icon: "🏫" },
-    { id: "act-pyq", title: "Past Papers (PYQs) 1978–2025", category: "Navigation", path: "/pyq", icon: "📄" },
-    { id: "act-tests", title: "Mock Test Series & CBT Simulator", category: "Navigation", path: "/tests", icon: "🎯" },
-    { id: "act-study-map", title: "Study Map & Syllabus Progress", category: "Workspace", path: "/dashboard/progress", icon: "✓" },
+    { id: "act-home", title: "Home — Study Shelf (by Tanush Saha)", category: "Navigation", path: "/", icon: "⌂" },
+    { id: "act-library", title: "Library — Books, Chapter Indexes & Direct PDFs", category: "Navigation", path: "/library", icon: "▤" },
+    { id: "act-notes", title: "Notes Library & Formula Sheets (JEE / NEET)", category: "Navigation", path: "/notes", icon: "∑" },
+    { id: "act-coaching", title: "Coaching Material (PW, ALLEN, Reso, FIITJEE, Aakash)", category: "Navigation", path: "/coaching", icon: "◫" },
+    { id: "act-pyq", title: "Past Papers (PYQs) 1978–2026", category: "Navigation", path: "/pyq", icon: "§" },
+    { id: "act-tests", title: "Mock Test Series & NTA CBT Simulators", category: "Navigation", path: "/tests", icon: "◎" },
+    { id: "act-drill", title: "All-India CBT Exam Drill (+4 / -1 Timer)", category: "Practice", path: "/drill", icon: "◔" },
+    { id: "act-chem", title: "Chem Matrix · Periodic Table & Organic Reactions", category: "Tools", path: "/chem", icon: "◈" },
+    { id: "act-trigo", title: "Trigo Lab & trigo.dpsgv (by Aarush Samal · Sign in)", category: "Workspace", path: "/dashboard/trigo", icon: "△" },
+    { id: "act-study-map", title: "Study Map, Focus Timer & 3D Flashcards (Sign in)", category: "Workspace", path: "/dashboard/progress", icon: "✓" },
   ];
 
   // Filter items
@@ -58,7 +58,7 @@ export function CommandPalette({ isOpen, onClose }) {
         meta: `${b.publisher} · ${b.subject} · ${b.level}`,
         path: `/book/${b.id}`,
         href: b.href,
-        icon: b.resourceKind === "book" ? "📖" : b.resourceKind === "pyq" ? "📄" : b.resourceKind === "test" ? "⚡" : "✳",
+        icon: b.resourceKind === "book" ? "▤" : b.resourceKind === "pyq" ? "§" : b.resourceKind === "test" ? "◎" : "✳",
       }));
 
     return [...matchedActions, ...matchedBooks];

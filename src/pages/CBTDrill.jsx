@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from "react";
 import { Link } from "react-router-dom";
+import { ResourceSubNav } from "../components/ResourceSubNav.jsx";
+import { HomeQuizDeck } from "../components/HomeQuizDeck.jsx";
 import { soundEngine } from "../utils/audio.js";
 
 const CBT_QUESTIONS = [
@@ -33,7 +35,7 @@ const CBT_QUESTIONS = [
       { id: "C", text: "10 / 7" },
       { id: "D", text: "7 / 5" },
     ],
-    correctAnswer: "D",
+    correctAnswer: "C",
     solution: "Acceleration on an incline without slipping is a = g sinθ / (1 + I / (m R²)).\nFor solid sphere: I = 2/5 m R² ⟹ a_sphere = g sinθ / (1 + 2/5) = 5/7 g sinθ.\nFor hollow cylinder: I = m R² ⟹ a_cylinder = g sinθ / (1 + 1) = 1/2 g sinθ.\nRatio = (5/7) / (1/2) = 10/7.",
     marks: 4,
     negative: 1,
@@ -217,6 +219,7 @@ const CBT_QUESTIONS = [
 ];
 
 export function CBTDrill() {
+  const [arenaMode, setArenaMode] = useState("cbt");
   const [filterTrack, setFilterTrack] = useState("all");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [userAnswers, setUserAnswers] = useState({});
@@ -361,24 +364,43 @@ export function CBTDrill() {
 
   return (
     <div className="page-wrap cbt-drill-container" data-reveal>
+      <ResourceSubNav />
       {/* Top Telemetry & Banner */}
       <header className="cbt-header-banner">
         <div>
           <div className="cbt-badge-row">
-            <span className="cbt-live-dot" />
-            <span className="cbt-exam-tag">NTA PRACTICE SUITE · 2026</span>
-            <span className="cbt-sub-tag">AUTHENTIC CBT SIMULATOR</span>
+            <span className="cbt-exam-tag">NTA PRACTICE SUITE · 2026 · AUTHENTIC CBT SIMULATOR</span>
           </div>
           <h1 className="cbt-title">
             All India <em>CBT Exam Drill</em>
           </h1>
           <p className="cbt-subtitle">
-            Timed simulation with authentic NTA pattern, negative marking (+4 / -1), question telemetry, and instant solution analytics.
+            Switch between the timed +4 / −1 full CBT simulator and quick subject-wise recall quizzes.
           </p>
+          <div className="cbt-mode-switch" role="tablist" aria-label="Drill format">
+            <button
+              type="button"
+              role="tab"
+              aria-selected={arenaMode === "cbt"}
+              className={`cbt-track-btn ${arenaMode === "cbt" ? "is-active" : ""}`}
+              onClick={() => { soundEngine.playClick(); setArenaMode("cbt"); }}
+            >
+              Full Timed CBT Simulator
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={arenaMode === "sprint"}
+              className={`cbt-track-btn ${arenaMode === "sprint" ? "is-active" : ""}`}
+              onClick={() => { soundEngine.playClick(); setArenaMode("sprint"); }}
+            >
+              Quick Recall Sprint (+4 / −1)
+            </button>
+          </div>
         </div>
 
         {/* Realtime Countdown Timer */}
-        {!isSubmitted && (
+        {arenaMode === "cbt" && !isSubmitted && (
           <div className={`cbt-timer-box ${timeLeft < 120 ? "is-urgent" : ""}`}>
             <span className="timer-label">TIME REMAINING</span>
             <span className="timer-digits">{formatTime(timeLeft)}</span>
@@ -397,31 +419,35 @@ export function CBTDrill() {
         )}
       </header>
 
-      {/* Stream / Track Selector */}
-      {!isSubmitted && (
-        <div className="cbt-track-selector" role="tablist" aria-label="Exam track">
-          {[
-            { id: "all", label: "All Subjects (PCM + Bio)" },
-            { id: "PCM", label: "JEE Main Sprint (PCM)" },
-            { id: "PCB", label: "NEET Super-10 (PCB)" },
-            { id: "JEE", label: "JEE Archive Specials" },
-          ].map((track) => (
-            <button
-              key={track.id}
-              type="button"
-              className={`cbt-track-btn ${filterTrack === track.id ? "is-active" : ""}`}
-              onClick={() => {
-                soundEngine.playClick();
-                setFilterTrack(track.id);
-                setCurrentIndex(0);
-                setVisitedIndices(new Set([0]));
-              }}
-            >
-              {track.label}
-            </button>
-          ))}
-        </div>
-      )}
+      {arenaMode === "sprint" ? (
+        <HomeQuizDeck />
+      ) : (
+        <>
+          {/* Stream / Track Selector */}
+          {!isSubmitted && (
+            <div className="cbt-track-selector" role="tablist" aria-label="Exam track">
+              {[
+                { id: "all", label: "All Subjects (PCM + Bio)" },
+                { id: "PCM", label: "JEE Main Sprint (PCM)" },
+                { id: "PCB", label: "NEET Super-10 (PCB)" },
+                { id: "JEE", label: "JEE Archive Specials" },
+              ].map((track) => (
+                <button
+                  key={track.id}
+                  type="button"
+                  className={`cbt-track-btn ${filterTrack === track.id ? "is-active" : ""}`}
+                  onClick={() => {
+                    soundEngine.playClick();
+                    setFilterTrack(track.id);
+                    setCurrentIndex(0);
+                    setVisitedIndices(new Set([0]));
+                  }}
+                >
+                  {track.label}
+                </button>
+              ))}
+            </div>
+          )}
 
       {isSubmitted ? (
         /* Results & Solutions Analytics View */
@@ -470,6 +496,9 @@ export function CBTDrill() {
               </button>
               <Link to="/pyq" className="cbt-secondary-btn">
                 Browse 47-Year PYQ Papers ↗
+              </Link>
+              <Link to="/tests" className="cbt-secondary-btn">
+                Mock Test Series Archive ↗
               </Link>
             </div>
           </div>
@@ -689,6 +718,8 @@ export function CBTDrill() {
             </div>
           </aside>
         </div>
+      )}
+        </>
       )}
     </div>
   );

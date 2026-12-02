@@ -90,7 +90,7 @@
 }
 
 .spark-card-label { display: inline-flex; align-items: center; gap: 9px; color: rgba(245, 243, 237, .7); }
-.spark-live-dot { width: 7px; height: 7px; border-radius: 50%; background: #e99572; box-shadow: 0 0 0 4px rgba(233, 149, 114, .15); }
+.spark-live-dot { width: 6px; height: 6px; border-radius: 1px; background: #e99572; transform: rotate(45deg); }
 .spark-track { padding: 7px 9px; border: 1px solid rgba(245, 243, 237, .25); color: #e8c1a8; }
 .spark-orbit {
   position: absolute;

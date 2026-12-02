@@ -122,7 +122,7 @@ export function FocusStudio({ onSearchSources }) {
     <section className="focus-studio page-wrap" data-reveal aria-labelledby="focus-studio-title">
       <div className="focus-studio-heading">
         <div>
-          <p className="eyebrow"><span className="eyebrow-dot" /> A QUESTION TO FOLLOW · A MOMENT TO FOCUS</p>
+          <p className="eyebrow">A QUESTION TO FOLLOW · A MOMENT TO FOCUS</p>
           <h2 id="focus-studio-title">Make a little<br /><em>room to think.</em></h2>
         </div>
         <p>Start with a spark of curiosity, then give yourself a few quiet minutes to follow it.</p>
@@ -131,7 +131,7 @@ export function FocusStudio({ onSearchSources }) {
       <div className="focus-studio-grid">
         <article className="daily-spark-card">
           <div className="spark-card-topline">
-            <span className="spark-card-label"><span className="spark-live-dot" /> TODAY’S STUDY SPARK</span>
+            <span className="spark-card-label">TODAY’S STUDY SPARK</span>
             <span className="spark-track">{prompt.track}</span>
           </div>
           <div className="spark-orbit" aria-hidden="true"><span>?</span></div>
@@ -201,25 +201,25 @@ export function FocusStudio({ onSearchSources }) {
           {/* Ambient Soundscapes Switcher */}
           <div className="timer-ambience-panel" style={{ marginTop: "1rem", borderTop: "1px solid var(--border)", paddingTop: "0.85rem" }}>
             <span style={{ fontSize: "0.7rem", fontFamily: "var(--mono)", color: "var(--muted)", display: "block", marginBottom: "6px" }}>
-              ♪ FOCUS SOUNDSCAPES (WEB AUDIO)
+              FOCUS SOUNDSCAPES (WEB AUDIO)
             </span>
             <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
               {[
-                { id: "none", label: "Mute" },
-                { id: "rain", label: "Rain 🌧️" },
-                { id: "space", label: "Cosmos 🌌" },
-                { id: "binaural", label: "432Hz 🧘" },
+                { id: "none", label: "Quiet" },
+                { id: "rain", label: "Soft Rain" },
+                { id: "space", label: "Deep Drone" },
+                { id: "binaural", label: "432 Hz Pure" },
               ].map((item) => (
                 <button
                   key={item.id}
                   type="button"
                   onClick={() => handleAmbienceChange(item.id)}
                   style={{
-                    padding: "3px 8px",
-                    borderRadius: "999px",
+                    padding: "4px 10px",
+                    borderRadius: "4px",
                     border: "1px solid",
                     borderColor: ambience === item.id ? "var(--accent)" : "var(--border)",
-                    background: ambience === item.id ? "rgba(215,173,120,0.15)" : "transparent",
+                    background: ambience === item.id ? "rgba(215,173,120,0.14)" : "transparent",
                     color: ambience === item.id ? "var(--accent)" : "inherit",
                     fontSize: "0.72rem",
                     cursor: "pointer",

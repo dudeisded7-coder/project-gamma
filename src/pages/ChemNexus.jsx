@@ -1,4 +1,5 @@
 import React, { useState } from "react";
+import { Link } from "react-router-dom";
 import { soundEngine } from "../utils/audio.js";
 import { HoloTiltCard } from "../components/HoloTiltCard.jsx";
 
@@ -8,7 +9,7 @@ const ELEMENTS_DATA = [
   { z: 2, sym: "He", name: "Helium", mass: "4.003", block: "p", category: "Noble gas", period: 1, group: 18, config: "1s²", ox: "0", flame: "None", flameHex: "#f0f0f0", yield: "Highest ionization energy in periodic table; completely filled duplet." },
   { z: 3, sym: "Li", name: "Lithium", mass: "6.94", block: "s", category: "Alkali metal", period: 2, group: 1, config: "[He] 2s¹", ox: "+1", flame: "Crimson Red", flameHex: "#e60039", yield: "Highest hydration enthalpy among alkali metals; anomalous diagonal relationship with Mg." },
   { z: 4, sym: "Be", name: "Beryllium", mass: "9.012", block: "s", category: "Alkaline earth metal", period: 2, group: 2, config: "[He] 2s²", ox: "+2", flame: "None", flameHex: "#e2e8f0", yield: "Amphoteric oxide (BeO); covalent character due to high charge-to-radius ratio; diagonal relationship with Al." },
-  { z: 5, sym: "B", name: "Boron", mass: "10.81", block: "p", category: "Metalloid", period: 2, group: 13, config: "[He] 2s² 2p¹", ox: "+3", flame: "Bright Green", flameHex: "#00f5d4", yield: "Forms electron-deficient diborane (B₂H₆) with 3-center 2-electron banana bonds." },
+  { z: 5, sym: "B", name: "Boron", mass: "10.81", block: "p", category: "Metalloid", period: 2, group: 13, config: "[He] 2s² 2p¹", ox: "+3", flame: "Bright Green", flameHex: "#3fb984", yield: "Forms electron-deficient diborane (B₂H₆) with 3-center 2-electron banana bonds." },
   { z: 6, sym: "C", name: "Carbon", mass: "12.011", block: "p", category: "Reactive nonmetal", period: 2, group: 14, config: "[He] 2s² 2p²", ox: "+4, +2, -4", flame: "None", flameHex: "#333333", yield: "Maximum catenation ability due to high C-C bond energy (348 kJ/mol); allotropes: diamond, graphite, fullerenes." },
   { z: 7, sym: "N", name: "Nitrogen", mass: "14.007", block: "p", category: "Reactive nonmetal", period: 2, group: 15, config: "[He] 2s² 2p³", ox: "-3 to +5", flame: "None", flameHex: "#4361ee", yield: "Triple bond (N≡N) makes it chemically inert at room temp; cannot expand octet due to absence of d-orbitals." },
   { z: 8, sym: "O", name: "Oxygen", mass: "15.999", block: "p", category: "Reactive nonmetal", period: 2, group: 16, config: "[He] 2s² 2p⁴", ox: "-2, -1, +2 (OF₂)", flame: "None", flameHex: "#06d6a0", yield: "Paramagnetic nature of O₂ explained by Molecular Orbital Theory (2 unpaired electrons in π*2p)." },
@@ -153,9 +154,8 @@ export function ChemNexus() {
       {/* Header Banner */}
       <header className="chem-header-banner">
         <div className="chem-kicker-row">
-          <span className="chem-atom-icon">⚛</span>
-          <span className="chem-kicker-text">INTERACTIVE CHEMICAL MATRIX</span>
-          <span className="chem-badge-tag">JEE · NEET 2026 EDITION</span>
+          <span className="chem-atom-icon" aria-hidden="true">✳</span>
+          <span className="chem-kicker-text">INTERACTIVE CHEMICAL MATRIX · JEE &amp; NEET 2026</span>
         </div>
         <h1 className="chem-headline">
           Modern Periodic Table &amp; <em>High-Yield Vault</em>
@@ -163,6 +163,22 @@ export function ChemNexus() {
         <p className="chem-subtext">
           Explore electronic configurations, orbital blocks, simulated flame test emissions, and the complete high-yield organic reagent matrix.
         </p>
+
+        {/* Quick Chemistry Vault Links */}
+        <div className="archive-quick-strip" style={{ marginBottom: "1.25rem" }}>
+          <Link to="/book/gh-m52" className="archive-strip-link">
+            <span>INORGANIC CLASSIC</span><strong>J.D. Lee Concise Inorganic ↗</strong>
+          </Link>
+          <Link to="/book/gh-m23" className="archive-strip-link">
+            <span>ORGANIC PROBLEMS</span><strong>M.S. Chouhan Advanced JEE ↗</strong>
+          </Link>
+          <Link to="/book/gh-m25" className="archive-strip-link">
+            <span>PHYSICAL CHEMISTRY</span><strong>Atkins' Physical Chemistry ↗</strong>
+          </Link>
+          <Link to="/book/tanush-iit-jee-chemistry-vault" className="archive-strip-link">
+            <span>GITHUB VAULT</span><strong>All 114 Chemistry &amp; JEE Books ↗</strong>
+          </Link>
+        </div>
 
         {/* Tab Switcher */}
         <div className="chem-tabs-nav" role="tablist">
@@ -174,7 +190,7 @@ export function ChemNexus() {
               setActiveTab("periodic");
             }}
           >
-            ⚛ Periodic Matrix &amp; Flame Lab
+            Periodic Matrix &amp; Flame Lab
           </button>
           <button
             type="button"
@@ -184,7 +200,7 @@ export function ChemNexus() {
               setActiveTab("reactions");
             }}
           >
-            🧪 Organic Reagents &amp; Name Reactions
+            Organic Reagents &amp; Name Reactions
           </button>
         </div>
       </header>
