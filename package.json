@@ -28,5 +28,11 @@
   },
   "overrides": {
     "@grpc/grpc-js": "1.14.7"
+  },
+  "allowScripts": {
+    "@firebase/util@1.12.1": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true,
+    "protobufjs@7.6.6": true
   }
 }
