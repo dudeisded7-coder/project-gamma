@@ -119,7 +119,7 @@ export function FocusStudio({ onSearchSources }) {
   const progress = 1 - remaining / (minutes * 60);
 
   return (
-    <section className="focus-studio page-wrap" data-reveal aria-labelledby="focus-studio-title">
+    <section className="focus-studio page-wrap" aria-labelledby="focus-studio-title">
       <div className="focus-studio-heading">
         <div>
           <p className="eyebrow">A QUESTION TO FOLLOW · A MOMENT TO FOCUS</p>

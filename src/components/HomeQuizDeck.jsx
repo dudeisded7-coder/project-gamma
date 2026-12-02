@@ -217,7 +217,7 @@ export function HomeQuizDeck() {
   };
 
   return (
-    <section className="home-quiz-section page-wrap" data-reveal>
+    <section className="home-quiz-section page-wrap">
       <div className="dashboard-section-heading">
         <div>
           <p className="eyebrow">INTERACTIVE PRACTICE ARENA · +4 / -1 SCORING</p>

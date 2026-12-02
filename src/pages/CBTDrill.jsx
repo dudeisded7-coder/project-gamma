@@ -363,7 +363,7 @@ export function CBTDrill() {
     : 0;
 
   return (
-    <div className="page-wrap cbt-drill-container" data-reveal>
+    <div className="page-wrap cbt-drill-container">
       <ResourceSubNav />
       {/* Top Telemetry & Banner */}
       <header className="cbt-header-banner">

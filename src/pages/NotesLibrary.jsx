@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Card } from "../components/ui.jsx";
 import { ResourceSubNav } from "../components/ResourceSubNav.jsx";
 import { openBooks } from "../books.js";
-import { getBookDownloadUrl, isSameOriginDownload } from "../data/bookIndexes.js";
+import { getBookDownloadUrl, getBookIndex, isSameOriginDownload } from "../data/bookIndexes.js";
 import { soundEngine } from "../utils/audio.js";
 
 const EXAMS = [
@@ -24,6 +25,7 @@ export function NotesLibrary({ onQuickRead }) {
   const [subjectFilter, setSubjectFilter] = useState("all");
   const [kindFilter, setKindFilter] = useState("all");
   const [search, setSearch] = useState("");
+  const [visibleCount, setVisibleCount] = useState(24);
 
   const notesBooks = useMemo(() => {
     return openBooks.filter(
@@ -33,6 +35,10 @@ export function NotesLibrary({ onQuickRead }) {
         /note|formula|handbook|mindmap|cheat sheet|revision/i.test(`${b.title} ${b.description}`),
     );
   }, []);
+
+  useEffect(() => {
+    setVisibleCount(24);
+  }, [examFilter, subjectFilter, kindFilter, search]);
 
   const items = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -63,12 +69,23 @@ export function NotesLibrary({ onQuickRead }) {
     });
   }, [examFilter, subjectFilter, kindFilter, search, notesBooks]);
 
+  const hasActiveFilters = examFilter !== "all" || subjectFilter !== "all" || kindFilter !== "all" || search.trim() !== "";
+  const displayedItems = items.slice(0, visibleCount);
+
+  function clearFilters() {
+    soundEngine.playClick();
+    setExamFilter("all");
+    setSubjectFilter("all");
+    setKindFilter("all");
+    setSearch("");
+  }
+
   const jeeCount = notesBooks.filter((b) => (b.examFocus || []).some((e) => e.includes("JEE"))).length;
   const neetCount = notesBooks.filter((b) => (b.examFocus || []).some((e) => e.includes("NEET"))).length;
   const formulaCount = notesBooks.filter((b) => b.resourceKind === "short-notes" || /formula/i.test(b.title)).length;
 
   return (
-    <section className="page-wrap notes-library" data-reveal>
+    <section className="page-wrap notes-library">
       <div className="section-inner">
         <ResourceSubNav />
         <div className="dashboard-section-heading">
@@ -79,6 +96,9 @@ export function NotesLibrary({ onQuickRead }) {
               Handcrafted short notes, Kota topper revision charts, high-yield formula sheets, and chapter mind maps for JEE Main, JEE Advanced, and NEET.
             </p>
           </div>
+          <Link to="/coaching" className="hero-cta" onClick={() => soundEngine.playClick()}>
+            Browse Coaching Modules →
+          </Link>
         </div>
 
         <div className="archive-quick-strip">
@@ -146,7 +166,14 @@ export function NotesLibrary({ onQuickRead }) {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search formula, author, topic..."
               className="resource-search-input"
+              aria-label="Search notes and formula sheets"
             />
+
+            {hasActiveFilters && (
+              <button type="button" className="resource-chip" onClick={clearFilters}>
+                Clear filters ✕
+              </button>
+            )}
           </div>
         </div>
 
@@ -175,10 +202,15 @@ export function NotesLibrary({ onQuickRead }) {
               <span aria-hidden="true">✳</span>
               <h2>No revision notes match your filters.</h2>
               <p>Try switching exams, subjects, or clearing your search query.</p>
+              <button type="button" className="load-more-button" onClick={clearFilters}>
+                Clear all filters
+              </button>
             </div>
           ) : (
-            items.map((book) => {
-              const dlUrl = getBookDownloadUrl(book);
+            displayedItems.map((book) => {
+              const chapters = getBookIndex(book);
+              const dlUrl = getBookDownloadUrl(book, chapters[0] || null);
+              const sameOrigin = isSameOriginDownload(dlUrl);
               const isRar = Boolean(dlUrl && /\.rar(\b|&|$)/i.test(dlUrl));
               return (
                 <Card key={book.id} className="resource-card">
@@ -189,7 +221,11 @@ export function NotesLibrary({ onQuickRead }) {
                       <span className="resource-pub-right">{book.publisher}</span>
                     </div>
 
-                    <h3 className="resource-card-title">{book.title}</h3>
+                    <h3 className="resource-card-title">
+                      <Link to={`/book/${book.id}`} onClick={() => soundEngine.playClick()}>
+                        {book.title}
+                      </Link>
+                    </h3>
                     <p className="resource-card-desc">{book.description}</p>
                   </div>
 
@@ -204,15 +240,15 @@ export function NotesLibrary({ onQuickRead }) {
                           onClick={() => { soundEngine.playClick(); onQuickRead(book); }}
                           className="quick-preview-btn is-primary"
                         >
-                          Read / Index
+                          Read / Index ({chapters.length})
                         </button>
                       )}
                       {dlUrl && (
                         <a
                           href={dlUrl}
-                          download={isSameOriginDownload(dlUrl) ? "" : undefined}
-                          target={isSameOriginDownload(dlUrl) ? undefined : "_blank"}
-                          rel={isSameOriginDownload(dlUrl) ? undefined : "noopener noreferrer"}
+                          download={sameOrigin ? "" : undefined}
+                          target={sameOrigin ? undefined : "_blank"}
+                          rel={sameOrigin ? undefined : "noopener noreferrer"}
                           className="resource-dl-btn"
                           onClick={() => soundEngine.playClick()}
                         >
@@ -220,13 +256,13 @@ export function NotesLibrary({ onQuickRead }) {
                         </a>
                       )}
                       <a
-                        href={book.href}
+                        href={book.directDriveUrl || book.href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="resource-open-link"
                         onClick={() => soundEngine.playClick()}
                       >
-                        Open ↗
+                        {book.directDriveUrl ? "Drive ↗" : "Open ↗"}
                       </a>
                     </div>
                   </div>
@@ -235,6 +271,27 @@ export function NotesLibrary({ onQuickRead }) {
             })
           )}
         </div>
+
+        {items.length > displayedItems.length && (
+          <div style={{ display: "flex", gap: "10px", justifyContent: "center", flexWrap: "wrap", marginTop: "1.75rem" }}>
+            <button
+              type="button"
+              className="load-more-button"
+              style={{ margin: 0 }}
+              onClick={() => { soundEngine.playClick(); setVisibleCount((c) => c + 24); }}
+            >
+              Show more notes · {items.length - displayedItems.length} remaining ↘
+            </button>
+            <button
+              type="button"
+              className="load-more-button"
+              style={{ margin: 0 }}
+              onClick={() => { soundEngine.playClick(); setVisibleCount(items.length); }}
+            >
+              Show all {items.length}
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

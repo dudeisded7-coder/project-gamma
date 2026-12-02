@@ -94,6 +94,7 @@ function Brand() {
 }
 
 function MotionEffects() {
+  const { pathname } = useLocation();
   useEffect(() => {
     const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     if (reducedMotion.matches) {
@@ -107,30 +108,48 @@ function MotionEffects() {
       return () => document.documentElement.classList.remove("has-scroll-reveals");
     }
     const observed = new WeakSet();
+    const revealVisibleInViewport = () => {
+      const vh = window.innerHeight || 900;
+      document.querySelectorAll("[data-reveal]:not(.is-visible)").forEach((element) => {
+        const rect = element.getBoundingClientRect();
+        if (rect.top <= vh + 160) {
+          element.classList.add("is-visible");
+        }
+      });
+    };
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
+        if (entry.isIntersecting || entry.boundingClientRect.top <= (window.innerHeight || 900) + 160) {
           entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
         }
       });
-    }, { threshold: 0.12 });
+    }, { threshold: 0, rootMargin: "160px 0px" });
     const observeReveals = () => {
       document.querySelectorAll("[data-reveal]").forEach((element) => {
-        if (observed.has(element)) return;
-        observed.add(element);
-        observer.observe(element);
+        if (!observed.has(element)) {
+          observed.add(element);
+          observer.observe(element);
+        }
       });
+      revealVisibleInViewport();
     };
     observeReveals();
+    const safetyTimer = window.setTimeout(revealVisibleInViewport, 520);
+    window.addEventListener("scroll", revealVisibleInViewport, { passive: true });
+    window.addEventListener("resize", revealVisibleInViewport, { passive: true });
     const mutationObserver = new MutationObserver(observeReveals);
-    mutationObserver.observe(document.getElementById("root"), { childList: true, subtree: true });
+    const rootEl = document.getElementById("root");
+    if (rootEl) mutationObserver.observe(rootEl, { childList: true, subtree: true });
     return () => {
+      window.clearTimeout(safetyTimer);
+      window.removeEventListener("scroll", revealVisibleInViewport);
+      window.removeEventListener("resize", revealVisibleInViewport);
       mutationObserver.disconnect();
       observer.disconnect();
       document.documentElement.classList.remove("has-scroll-reveals");
     };
-  }, []);
+  }, [pathname]);
 
   useEffect(() => {
     let frame = 0;
@@ -407,7 +426,7 @@ function DashboardPage({ user, savedCount, completedIds, completedCount, firebas
   const firstBooks = [...publicTextbooks, ...openBooks].slice(0, 3);
 
   return (
-    <section className="page-wrap dashboard-page" data-reveal>
+    <section className="page-wrap dashboard-page">
       <div className="dashboard-eyebrow-row">
         <p className="eyebrow">YOUR STUDY SHELF WORKSPACE · CURATED BY TANUSH SAHA</p>
         <span className="workspace-sync-pill">
@@ -679,7 +698,7 @@ function BookPage({ savedIds, onToggleSaved, initialSavedOnly = false, privateLi
   const displayedBooks = visibleBooks.slice(0, visibleCount);
 
   return (
-    <section className="page-wrap books-page" data-reveal>
+    <section className="page-wrap books-page">
       <p className="eyebrow">{privateLibrary ? "YOUR STUDY LIBRARY · SIGNED-IN WORKSPACE" : "THE OPEN SHELF · BOOKS WITH A GOOD SOURCE"}</p>
       <div className="page-heading-row"><h1>{savedOnly ? <>Your saved<br /><em>reading.</em></> : privateLibrary ? <>Your study<br /><em>library.</em></> : <>Find your next<br /><em>good book.</em></>}</h1>
         <p>{savedOnly ? "A small collection of good places to pick up where you left off." : "Browse official and openly available books and study resources. Save useful sources to keep them close; readings always open at their provider."}</p></div>
@@ -976,7 +995,7 @@ function AccountPage({ user, firebaseReady, onSignOut, onSyncRetry, theme, setTh
 }
 
 function PageIntro({ eyebrow, title, description }) {
-  return <section className="info-hero page-wrap" data-reveal>
+  return <section className="info-hero page-wrap">
     <p className="eyebrow">{eyebrow}</p>
     <h1>{title}</h1>
     <p>{description}</p>
@@ -1058,7 +1077,7 @@ function BookDetailPage() {
   const activeInlineSameOrigin = isSameOriginDownload(activeInlineDownload);
   const activeInlineIsRar = Boolean(activeInlineDownload && /\.rar(\b|&|$)/i.test(activeInlineDownload));
 
-  return <section className="book-detail page-wrap" data-reveal>
+  return <section className="book-detail page-wrap">
     <Link className="back-link" to="/library">← Back to the open library</Link>
     <div className="book-detail-grid">
       <div className={`book-detail-cover cover-${book.color}`} aria-hidden="true">

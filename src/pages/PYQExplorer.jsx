@@ -1,8 +1,9 @@
 import React, { useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { Card, EmptyState } from "../components/ui.jsx";
 import { ResourceSubNav } from "../components/ResourceSubNav.jsx";
 import { openBooks } from "../books.js";
-import { getBookDownloadUrl, isSameOriginDownload } from "../data/bookIndexes.js";
+import { getBookDownloadUrl, getBookIndex, isSameOriginDownload } from "../data/bookIndexes.js";
 import { soundEngine } from "../utils/audio.js";
 
 const examOptions = [
@@ -30,11 +31,15 @@ export function PYQExplorer({ onQuickRead }) {
   }, []);
 
   const subjects = useMemo(() => {
-    return [
-      ...new Set(
-        pyqBooks.flatMap((b) => b.subjects || [b.subject]),
-      ),
-    ].sort();
+    const map = new Map();
+    for (const b of pyqBooks) {
+      for (const s of b.subjects || [b.subject]) {
+        if (!s) continue;
+        const key = s.trim().toLowerCase();
+        if (!map.has(key)) map.set(key, s.trim());
+      }
+    }
+    return [...map.values()].sort((a, b) => a.localeCompare(b));
   }, [pyqBooks]);
 
   const items = useMemo(() => {
@@ -61,6 +66,8 @@ export function PYQExplorer({ onQuickRead }) {
       .sort((a, b) => a.title.localeCompare(b.title));
   }, [examFilter, search, subjectFilter, pyqBooks]);
 
+  const hasActiveFilters = examFilter !== "all" || subjectFilter !== "all" || search.trim() !== "";
+
   function clearFilters() {
     soundEngine.playClick();
     setExamFilter("all");
@@ -69,7 +76,7 @@ export function PYQExplorer({ onQuickRead }) {
   }
 
   return (
-    <section className="page-wrap pyq-explorer" data-reveal>
+    <section className="page-wrap pyq-explorer">
       <div className="section-inner">
         <ResourceSubNav />
         <div className="dashboard-section-heading">
@@ -80,6 +87,9 @@ export function PYQExplorer({ onQuickRead }) {
               47 years of IIT-JEE Advanced papers, 24 years of JEE Main shifts, and 37 years of NEET/AIPMT questions organised chapter-wise with official NTA &amp; IIT answer keys.
             </p>
           </div>
+          <Link to="/drill" className="hero-cta" onClick={() => soundEngine.playClick()}>
+            Practice Timed CBT Drill →
+          </Link>
         </div>
 
         <div className="archive-quick-strip">
@@ -132,29 +142,39 @@ export function PYQExplorer({ onQuickRead }) {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search year, chapter, topic..."
               className="resource-search-input"
+              aria-label="Search past papers"
             />
 
-            <button type="button" className="resource-chip" onClick={clearFilters}>
-              Clear filters
-            </button>
+            {hasActiveFilters && (
+              <button type="button" className="resource-chip" onClick={clearFilters}>
+                Clear filters ✕
+              </button>
+            )}
           </div>
         </div>
 
         <div className="resource-counter-bar">
           <span className="eyebrow">{items.length} PAST-PAPER RESOURCES</span>
-          <span className="resource-counter-meta">
-            Verified IIT, NTA &amp; Archive Compilations
-          </span>
+          <Link to="/tests" className="launcher-detail-link" onClick={() => soundEngine.playClick()}>
+            Open Mock Test Series →
+          </Link>
         </div>
 
         {items.length === 0 ? (
           <EmptyState title="No past-paper resources found">
             Try choosing another exam or subject, or clearing your search.
+            <div style={{ marginTop: "14px" }}>
+              <button type="button" className="load-more-button" style={{ margin: 0 }} onClick={clearFilters}>
+                Clear all filters
+              </button>
+            </div>
           </EmptyState>
         ) : (
           <div className="resource-grid">
             {items.map((book) => {
-              const dlUrl = getBookDownloadUrl(book);
+              const chapters = getBookIndex(book);
+              const dlUrl = getBookDownloadUrl(book, chapters[0] || null);
+              const sameOrigin = isSameOriginDownload(dlUrl);
               const isRar = Boolean(dlUrl && /\.rar(\b|&|$)/i.test(dlUrl));
               return (
                 <Card key={book.id} className="resource-card">
@@ -165,7 +185,11 @@ export function PYQExplorer({ onQuickRead }) {
                       <span className="resource-pub-right">{book.publisher}</span>
                     </div>
 
-                    <h2 className="resource-card-title">{book.title}</h2>
+                    <h2 className="resource-card-title">
+                      <Link to={`/book/${book.id}`} onClick={() => soundEngine.playClick()}>
+                        {book.title}
+                      </Link>
+                    </h2>
                     <p className="resource-card-desc">{book.description}</p>
                   </div>
 
@@ -180,15 +204,15 @@ export function PYQExplorer({ onQuickRead }) {
                           onClick={() => { soundEngine.playClick(); onQuickRead(book); }}
                           className="quick-preview-btn is-primary"
                         >
-                          Read / Index
+                          Read / Index ({chapters.length})
                         </button>
                       )}
                       {dlUrl && (
                         <a
                           href={dlUrl}
-                          download={isSameOriginDownload(dlUrl) ? "" : undefined}
-                          target={isSameOriginDownload(dlUrl) ? undefined : "_blank"}
-                          rel={isSameOriginDownload(dlUrl) ? undefined : "noopener noreferrer"}
+                          download={sameOrigin ? "" : undefined}
+                          target={sameOrigin ? undefined : "_blank"}
+                          rel={sameOrigin ? undefined : "noopener noreferrer"}
                           className="resource-dl-btn"
                           onClick={() => soundEngine.playClick()}
                         >
@@ -196,13 +220,13 @@ export function PYQExplorer({ onQuickRead }) {
                         </a>
                       )}
                       <a
-                        href={book.href}
+                        href={book.directDriveUrl || book.href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="resource-open-link"
                         onClick={() => soundEngine.playClick()}
                       >
-                        Open ↗
+                        {book.directDriveUrl ? "Drive ↗" : "Open ↗"}
                       </a>
                     </div>
                   </div>

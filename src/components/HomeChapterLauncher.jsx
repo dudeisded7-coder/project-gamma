@@ -171,7 +171,7 @@ export function HomeChapterLauncher({ onQuickRead, showArchiveHub = false }) {
   return (
     <>
       {/* 2-Click Book & Chapter PDF Index Launcher */}
-      <section className="home-chapter-launcher page-wrap" id="chapter-launcher" data-reveal>
+      <section className="home-chapter-launcher page-wrap" id="chapter-launcher">
         <div className="dashboard-section-heading">
           <div>
             <p className="eyebrow">
@@ -327,7 +327,7 @@ export function HomeChapterLauncher({ onQuickRead, showArchiveHub = false }) {
       </section>
 
       {showArchiveHub && (
-        <section className="home-archive-hub page-wrap" data-reveal>
+        <section className="home-archive-hub page-wrap">
           <div className="dashboard-section-heading">
             <div>
               <p className="eyebrow">

@@ -150,7 +150,7 @@ export function ChemNexus() {
   };
 
   return (
-    <div className="page-wrap chem-nexus-container" data-reveal>
+    <div className="page-wrap chem-nexus-container">
       {/* Header Banner */}
       <header className="chem-header-banner">
         <div className="chem-kicker-row">
@@ -245,29 +245,45 @@ export function ChemNexus() {
           <div className="chem-stage-layout">
             {/* Element Grid */}
             <div className="chem-element-grid" role="region" aria-label="Element buttons">
-              {filteredElements.map((el) => {
-                const isSelected = activeElement.z === el.z;
-                return (
+              {filteredElements.length === 0 ? (
+                <div className="ui-empty-state" style={{ gridColumn: "1 / -1" }}>
+                  <span aria-hidden="true">✳</span>
+                  <h2>No matching elements</h2>
+                  <p>Try searching by element name, symbol, or atomic number (1–56).</p>
                   <button
-                    key={el.z}
                     type="button"
-                    className={`chem-element-tile tile-block-${el.block} ${isSelected ? "is-active-tile" : ""}`}
-                    onClick={() => {
-                      soundEngine.playClick();
-                      setActiveElement(el);
-                    }}
-                    style={{
-                      "--flame-accent": el.flameHex,
-                    }}
-                    title={`${el.name} (Z = ${el.z})`}
+                    className="load-more-button"
+                    style={{ margin: "12px auto 0" }}
+                    onClick={() => { soundEngine.playClick(); setSelectedBlock("all"); setSearchTerm(""); }}
                   >
-                    <span className="tile-z">{el.z}</span>
-                    <strong className="tile-sym">{el.sym}</strong>
-                    <span className="tile-name">{el.name}</span>
-                    <span className="tile-mass">{el.mass}</span>
+                    Reset element filter
                   </button>
-                );
-              })}
+                </div>
+              ) : (
+                filteredElements.map((el) => {
+                  const isSelected = activeElement.z === el.z;
+                  return (
+                    <button
+                      key={el.z}
+                      type="button"
+                      className={`chem-element-tile tile-block-${el.block} ${isSelected ? "is-active-tile" : ""}`}
+                      onClick={() => {
+                        soundEngine.playClick();
+                        setActiveElement(el);
+                      }}
+                      style={{
+                        "--flame-accent": el.flameHex,
+                      }}
+                      title={`${el.name} (Z = ${el.z})`}
+                    >
+                      <span className="tile-z">{el.z}</span>
+                      <strong className="tile-sym">{el.sym}</strong>
+                      <span className="tile-name">{el.name}</span>
+                      <span className="tile-mass">{el.mass}</span>
+                    </button>
+                  );
+                })
+              )}
             </div>
 
             {/* Element Holo-Inspector Sidebar */}

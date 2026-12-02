@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { Card } from "../components/ui.jsx";
 import { ResourceSubNav } from "../components/ResourceSubNav.jsx";
 import { openBooks } from "../books.js";
-import { getBookDownloadUrl, isSameOriginDownload } from "../data/bookIndexes.js";
+import { getBookDownloadUrl, getBookIndex, isSameOriginDownload } from "../data/bookIndexes.js";
 import { soundEngine } from "../utils/audio.js";
 
 const TESTS = [
@@ -32,15 +32,22 @@ export function TestSeries({ onQuickRead }) {
   const items = useMemo(() => {
     const q = search.trim().toLowerCase();
     return testResources.filter((book) => {
+      const text = `${book.title} ${book.description}`.toLowerCase();
       let matchTest = true;
       if (testFilter === "jeemain") {
-        matchTest = (book.examFocus || []).some((e) => e.toLowerCase().includes("main") || e.toLowerCase() === "jee");
+        matchTest =
+          (book.examFocus || []).some((e) => e.toLowerCase().includes("main") || e.toLowerCase() === "jee") ||
+          /jee main/i.test(text);
       } else if (testFilter === "jeeadvanced") {
-        matchTest = (book.examFocus || []).some((e) => e.toLowerCase().includes("advanced") || e.toLowerCase() === "jee");
+        matchTest =
+          (book.examFocus || []).some((e) => e.toLowerCase().includes("advanced") || e.toLowerCase() === "jee") ||
+          /jee adv|aits|score/i.test(text);
       } else if (testFilter === "neet") {
-        matchTest = (book.examFocus || []).some((e) => e.toLowerCase().includes("neet"));
+        matchTest =
+          (book.examFocus || []).some((e) => e.toLowerCase().includes("neet")) ||
+          /neet|aiats/i.test(text);
       } else if (testFilter === "cbt") {
-        matchTest = /cbt|simulator|nta|quiz/i.test(`${book.title} ${book.description}`);
+        matchTest = /cbt|simulator|nta|quiz|online|mathongo/i.test(text);
       }
 
       const matchSearch =
@@ -54,8 +61,16 @@ export function TestSeries({ onQuickRead }) {
     });
   }, [testFilter, search, testResources]);
 
+  const hasActiveFilters = testFilter !== "all" || search.trim() !== "";
+
+  function clearFilters() {
+    soundEngine.playClick();
+    setTestFilter("all");
+    setSearch("");
+  }
+
   return (
-    <section className="page-wrap test-series" data-reveal>
+    <section className="page-wrap test-series">
       <div className="section-inner">
         <ResourceSubNav />
         <div className="dashboard-section-heading">
@@ -109,7 +124,14 @@ export function TestSeries({ onQuickRead }) {
               onChange={(e) => setSearch(e.target.value)}
               placeholder="Search test series, institute..."
               className="resource-search-input"
+              aria-label="Search test series"
             />
+
+            {hasActiveFilters && (
+              <button type="button" className="resource-chip" onClick={clearFilters}>
+                Clear filters ✕
+              </button>
+            )}
           </div>
         </div>
 
@@ -126,10 +148,15 @@ export function TestSeries({ onQuickRead }) {
               <span aria-hidden="true">✳</span>
               <h2>No mock tests match your filter.</h2>
               <p>Choose another exam format or reset the search filter.</p>
+              <button type="button" className="load-more-button" onClick={clearFilters}>
+                Clear all filters
+              </button>
             </div>
           ) : (
             items.map((book) => {
-              const dlUrl = getBookDownloadUrl(book);
+              const chapters = getBookIndex(book);
+              const dlUrl = getBookDownloadUrl(book, chapters[0] || null);
+              const sameOrigin = isSameOriginDownload(dlUrl);
               const isRar = Boolean(dlUrl && /\.rar(\b|&|$)/i.test(dlUrl));
               return (
                 <Card key={book.id} className="resource-card">
@@ -140,7 +167,11 @@ export function TestSeries({ onQuickRead }) {
                       <span className="resource-pub-right">{book.publisher}</span>
                     </div>
 
-                    <h3 className="resource-card-title">{book.title}</h3>
+                    <h3 className="resource-card-title">
+                      <Link to={`/book/${book.id}`} onClick={() => soundEngine.playClick()}>
+                        {book.title}
+                      </Link>
+                    </h3>
                     <p className="resource-card-desc">{book.description}</p>
                   </div>
 
@@ -155,15 +186,15 @@ export function TestSeries({ onQuickRead }) {
                           onClick={() => { soundEngine.playClick(); onQuickRead(book); }}
                           className="quick-preview-btn is-primary"
                         >
-                          Read / Index
+                          Read / Index ({chapters.length})
                         </button>
                       )}
                       {dlUrl && (
                         <a
                           href={dlUrl}
-                          download={isSameOriginDownload(dlUrl) ? "" : undefined}
-                          target={isSameOriginDownload(dlUrl) ? undefined : "_blank"}
-                          rel={isSameOriginDownload(dlUrl) ? undefined : "noopener noreferrer"}
+                          download={sameOrigin ? "" : undefined}
+                          target={sameOrigin ? undefined : "_blank"}
+                          rel={sameOrigin ? undefined : "noopener noreferrer"}
                           className="resource-dl-btn"
                           onClick={() => soundEngine.playClick()}
                         >
@@ -171,13 +202,13 @@ export function TestSeries({ onQuickRead }) {
                         </a>
                       )}
                       <a
-                        href={book.href}
+                        href={book.directDriveUrl || book.href}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="resource-open-link"
                         onClick={() => soundEngine.playClick()}
                       >
-                        {book.source ? `${book.source} ↗` : "Open ↗"}
+                        {book.directDriveUrl ? "Drive ↗" : book.source ? `${book.source} ↗` : "Open ↗"}
                       </a>
                     </div>
                   </div>

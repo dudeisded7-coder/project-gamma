@@ -339,7 +339,7 @@ export function TrigoStudio() {
   }, [formulaSearch]);
 
   return (
-    <section className="page-wrap trigo-studio-page" data-reveal>
+    <section className="page-wrap trigo-studio-page">
       <div className="section-inner">
         {/* Header HUD */}
         <div className="dashboard-section-heading">

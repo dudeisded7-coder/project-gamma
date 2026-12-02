@@ -103,7 +103,7 @@ export function QuickReaderModal({
               {` · ${book.publisher}`}
             </span>
             <span className="reader-ch-counter">
-              // {chapters.length} {chapters.length === 1 ? "Section" : "Chapters Indexed"}
+              · {chapters.length} {chapters.length === 1 ? "Section" : "Chapters Indexed"}
             </span>
           </div>
 
