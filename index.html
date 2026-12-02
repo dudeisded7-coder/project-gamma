@@ -15,10 +15,17 @@
       rel="stylesheet"
     />
     <title>Study Shelf — Find your next great book</title>
+    <script>
+      window.addEventListener("error", (event) => {
+        if (event.target && event.target.type === "module") {
+          document.getElementById("deployment-fallback").hidden = false;
+        }
+      }, true);
+    </script>
   </head>
   <body>
     <div id="root"></div>
-    <main id="deployment-fallback" role="status">
+    <main id="deployment-fallback" role="status" hidden>
       <h1>Study Shelf needs a production build</h1>
       <p>This GitHub Pages site is serving the source files instead of the built app. In repository settings, set Pages → Build and deployment → Source to <strong>GitHub Actions</strong>, then rerun the “Deploy Study Shelf to GitHub Pages” workflow.</p>
       <a href="https://github.com/tanush-saha/project-gamma/settings/pages">Open Pages settings</a>
@@ -30,6 +37,9 @@
       #deployment-fallback a { display: inline-block; margin: 12px 16px 0 0; color: #d7ad78; }
       @media (max-width: 600px) { #deployment-fallback { margin: 8vh 16px; padding: 24px; } }
     </style>
-    <script type="module" src="/src/main.jsx"></script>
+    <script
+      type="module"
+      src="/src/main.jsx"
+    ></script>
   </body>
 </html>

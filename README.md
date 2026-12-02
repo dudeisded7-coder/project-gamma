@@ -44,16 +44,35 @@ passwords, or access tokens in this client application.
 
 ## Publish on GitHub Pages
 
-Follow [SETUP.md](./SETUP.md) to enable Firebase sign-in and cloud features,
-add the Firebase Web app values as GitHub Actions repository variables or
-secrets, and select **GitHub Actions** as the Pages deployment source.
-Firebase configuration is not required for the public catalog, but it is
-required for sign-in. Push to `main`; the workflow builds the app with its
-repository URL base path and deploys it.
+1. Push this repository to GitHub. The included workflow deploys on every push
+   to `main`; you can also run it from
+   [Actions](https://github.com/tanush-saha/project-gamma/actions/workflows/deploy-pages.yml)
+   with **Run workflow**.
+2. Open [Settings → Pages](https://github.com/tanush-saha/project-gamma/settings/pages)
+   and set **Build and deployment → Source** to **GitHub Actions**.
+3. If you want sign-in and cloud sync, add the Firebase Web app values below
+   under **Settings → Secrets and variables → Actions**. The workflow accepts
+   either repository variables or secrets. These values are optional for the
+   public catalog; without them, the site runs in guest mode.
+4. After the workflow succeeds, open the Pages URL shown in the deployment
+   job. For Firebase sign-in, add that site's hostname (without `https://` or
+   a path) to Firebase Authentication → Settings → Authorized domains.
 
-The workflow also creates the `404.html` fallback needed for React Router
-routes on GitHub Pages. Firebase Web app configuration is embedded in the
-browser bundle; it is client configuration, not an Admin credential.
+| Actions variable or secret | Required for accounts |
+| --- | --- |
+| `VITE_FIREBASE_API_KEY` | Yes |
+| `VITE_FIREBASE_AUTH_DOMAIN` | Yes |
+| `VITE_FIREBASE_PROJECT_ID` | Yes |
+| `VITE_FIREBASE_APP_ID` | Yes |
+| `VITE_FIREBASE_MESSAGING_SENDER_ID` | No |
+| `VITE_FIREBASE_MEASUREMENT_ID` | No |
+
+The workflow builds the site with the correct repository or user-site base
+path, then creates the `404.html` fallback needed for React Router routes.
+For detailed Firebase setup, troubleshooting, local preview, and rules
+deployment, see [SETUP.md](./SETUP.md). Firebase Web app configuration is
+embedded in the public browser bundle by design; never add Admin credentials
+or service-account keys.
 
 ## Firebase Hosting (alternative)
 
