@@ -14,6 +14,7 @@ export function QuickReaderModal({
   const [selectedChapterIdx, setSelectedChapterIdx] = useState(0);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [frameLoaded, setFrameLoaded] = useState(false);
+  const [frameError, setFrameError] = useState(false);
 
   const chapters = useMemo(() => (book ? getBookIndex(book) : []), [book]);
 
@@ -21,6 +22,7 @@ export function QuickReaderModal({
     if (!isOpen || !book) return;
     setChapterQuery("");
     setFrameLoaded(false);
+    setFrameError(false);
     if (initialChapter) {
       const foundIdx = chapters.findIndex(
         (c) =>
@@ -33,6 +35,17 @@ export function QuickReaderModal({
       setSelectedChapterIdx(0);
     }
   }, [isOpen, book, initialChapter, chapters]);
+
+  const activeChapter = chapters[selectedChapterIdx] || chapters[0] || null;
+  const activeEmbedUrl = activeChapter
+    ? activeChapter.inAppProxyUrl || activeChapter.embedUrl || null
+    : null;
+
+  useEffect(() => {
+    if (!isOpen || !activeEmbedUrl || frameLoaded || frameError) return undefined;
+    const timeout = window.setTimeout(() => setFrameError(true), 12000);
+    return () => window.clearTimeout(timeout);
+  }, [isOpen, activeEmbedUrl, frameLoaded, frameError]);
 
   useEffect(() => {
     if (!isOpen) return undefined;
@@ -58,20 +71,15 @@ export function QuickReaderModal({
 
   if (!isOpen || !book) return null;
 
-  const activeChapter = chapters[selectedChapterIdx] || chapters[0] || null;
   const sourceUrl = book.publicPath ? `${import.meta.env.BASE_URL}${book.publicPath}` : book.href;
   const activeDownloadUrl = getBookDownloadUrl(book, activeChapter);
   const bookDownloadUrl = getBookDownloadUrl(book, chapters[0] || null);
   const isRarFile = Boolean(activeDownloadUrl && /\.rar(\b|&|$)/i.test(activeDownloadUrl));
 
-  // Determine embeddable URL for the in-app reader
-  const activeEmbedUrl = activeChapter
-    ? activeChapter.inAppProxyUrl || activeChapter.embedUrl || null
-    : null;
-
   const handleSelectChapter = (idx) => {
     soundEngine.playClick();
     setFrameLoaded(false);
+    setFrameError(false);
     setSelectedChapterIdx(idx);
   };
 
@@ -283,11 +291,13 @@ export function QuickReaderModal({
               {activeEmbedUrl ? (
                 <>
                   {!frameLoaded && (
-                    <div className="reader-loading-overlay">
-                      <span className="reader-spinner" aria-hidden="true" />
-                      <p>Loading {activeChapter?.title} inside Study Shelf…</p>
+                    <div className="reader-loading-overlay" aria-live="polite">
+                      {!frameError && <span className="reader-spinner" aria-hidden="true" />}
+                      <p>{frameError
+                        ? "This source did not load in the embedded reader."
+                        : `Loading ${activeChapter?.title} inside Study Shelf…`}</p>
                       <small>
-                        If the publisher temporarily throttles embeds, use{" "}
+                        {frameError ? "Open the publisher’s PDF or source directly: " : "If the publisher temporarily throttles embeds, use "}
                         <a
                           href={activeChapter?.pdfUrl || activeChapter?.portalUrl || sourceUrl}
                           target="_blank"
@@ -304,7 +314,8 @@ export function QuickReaderModal({
                     title={`${book.title} — ${activeChapter?.title || "Reader"}`}
                     className="reader-pdf-iframe"
                     allow="autoplay; fullscreen"
-                    onLoad={() => setFrameLoaded(true)}
+                    onLoad={() => { setFrameLoaded(true); setFrameError(false); }}
+                    onError={() => setFrameError(true)}
                   />
                 </>
               ) : (

@@ -200,6 +200,62 @@ const primaryOpenBooks = [
   },
 ];
 
+const openStaxDownloads = {
+  "biology-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/Biology-2e_-_WEB.pdf",
+    downloadSize: "401 MB",
+  },
+  "calculus-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/calculus-volume-1_-_WEB.pdf",
+    downloadSize: "52 MB",
+  },
+  "chemistry-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/chemistry-2e_-_WEB.pdf",
+    downloadSize: "218 MB",
+  },
+  "physics-college": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/college-physics-2e_-_WEB.pdf",
+    downloadSize: "263 MB",
+  },
+  "precalculus-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/precalculus-2e_-_WEB.pdf",
+    downloadSize: "114 MB",
+  },
+  "accounting-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/principles-financial-accounting_-_WEB.pdf",
+    downloadSize: "167 MB",
+  },
+  "economics-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/principles-economics-3e_-_WEB.pdf",
+    downloadSize: "50 MB",
+  },
+  "business-stats-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/IntroductoryBusinessStatistics-OP.pdf",
+    downloadSize: "24 MB",
+  },
+  "psychology-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/Psychology2e_WEB.pdf",
+    downloadSize: "58 MB",
+  },
+  "sociology-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/introduction-sociology-3e_-_WEB.pdf",
+    downloadSize: "48 MB",
+  },
+  "us-history-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/US_History_-_WEB.pdf",
+    downloadSize: "136 MB",
+  },
+  "writing-openstax": {
+    downloadUrl: "https://assets.openstax.org/oscms-prodcms/media/documents/WritingGuide-WEB.pdf",
+    downloadSize: "64 MB",
+  },
+};
+
+const primaryOpenBooksWithDownloads = primaryOpenBooks.map((book) => ({
+  ...book,
+  ...openStaxDownloads[book.id],
+}));
+
 const curatedResources = [
   ["ncert-exemplar-physics-11", "NCERT Exemplar · Class XI Physics", "Physics", "PCM", "Class XI · practice problems", "NCERT", "https://ncert.nic.in/exemplar-problems.php?ln=", "Official NCERT exemplar problems for Class XI Physics.", "NCERT", "official"],
   ["ncert-exemplar-chemistry-11", "NCERT Exemplar · Class XI Chemistry", "Chemistry", "PCM", "Class XI · practice problems", "NCERT", "https://ncert.nic.in/exemplar-problems.php?ln=", "Official NCERT exemplar problems for Class XI Chemistry.", "NCERT", "official"],
@@ -947,7 +1003,7 @@ export const openBooks = [
   ...expandedArchiveResources,
   ...githubChemistryCatalog,
   ...expandedLibraryBooks,
-  ...primaryOpenBooks,
+  ...primaryOpenBooksWithDownloads,
   ...curatedResources,
   ...examReferenceBooks,
   ...archiveAdditions,
@@ -962,3 +1018,4 @@ export function matchesExam(book, examId) {
   if (examId === "neet") return focus.includes("neet");
   return focus.includes(examId);
 }
+export { primaryOpenBooksWithDownloads as primaryOpenBooks };

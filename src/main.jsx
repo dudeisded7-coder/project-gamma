@@ -5,7 +5,7 @@ import { createBrowserRouter, Link, Navigate, Outlet, RouterProvider, useLocatio
 import { CustomCursor } from "./components/cursor/CustomCursor";
 import { EntrySequence } from "./components/EntrySequence.jsx";
 import { FocusStudio } from "./components/FocusStudio.jsx";
-import { openBooks } from "./books.js";
+import { openBooks, primaryOpenBooks } from "./books.js";
 import { courses, publicTextbooks, textbookCaution } from "./curriculum.js";
 import { firebaseConfigured, loadFirebase, missingFirebaseConfig } from "./firebase.js";
 import { Badge, Button, Card, EmptyState, ProgressBar, Skeleton, Tabs, ThemeToggle, Toast } from "./components/ui.jsx";
@@ -298,6 +298,7 @@ class VisualErrorBoundary extends React.Component {
 
 function HomePage({ onChooseTrack, savedCount, savedIds, onToggleSaved, onSearchSources, completedCount, user, onQuickRead, onInspectVolume }) {
   const [sourceSearch, setSourceSearch] = useState("");
+  const instantDownloadBooks = openBooks.filter((book) => book.publisher === "OpenStax" && book.downloadUrl);
   const completionPercent = completedCount > 0
     ? Math.max(1, Math.round((completedCount / courses.reduce((sum, course) => sum + course.units.length, 0)) * 100))
     : 0;
@@ -375,12 +376,43 @@ function HomePage({ onChooseTrack, savedCount, savedIds, onToggleSaved, onSearch
             <button type="submit" aria-label="Search the open library">Search ↗</button>
           </form>
         </div>
-        <div className="book-grid">{openBooks.slice(0, 3).map((book, index) => <BookCard key={book.id} book={book}
+        <div className="book-grid">{primaryOpenBooks.map((book, index) => <BookCard key={book.id} book={book}
           saved={savedIds.includes(book.id)} onToggle={onToggleSaved} onQuickRead={onQuickRead} style={{ "--card-index": index }} />)}</div>
         <div className="home-library-links-row">
           <Link className="hero-secondary-link" to="/library">Explore full book &amp; chapter catalog <span aria-hidden="true">↗</span></Link>
+          <a className="hero-secondary-link" href="#instant-downloads">Free one-click PDF books <span aria-hidden="true">↓</span></a>
           <Link className="hero-secondary-link" to="/drill">Practice NTA CBT &amp; Quick Sprint <span aria-hidden="true">↗</span></Link>
           <Link className="hero-secondary-link" to="/notes">Browse Notes &amp; Coaching Archives <span aria-hidden="true">↗</span></Link>
+        </div>
+      </section>
+      <section className="instant-download-books page-wrap" id="instant-downloads" data-reveal>
+        <div className="instant-downloads-heading">
+          <div><p className="eyebrow">OPEN ACCESS · PUBLISHER PDFs</p><h2>Books ready to <em>download.</em></h2></div>
+          <p>Free OpenStax textbooks, linked directly to the publisher’s PDF. File sizes are shown before you open one.</p>
+        </div>
+        <div className="instant-download-grid">
+          {instantDownloadBooks.map((book) => (
+            <article className="instant-download-card" key={book.id}>
+              <div className="instant-download-meta">
+                <span>{getBookSubjects(book)[0]}</span>
+                <span>{book.downloadSize}</span>
+              </div>
+              <h3><Link to={`/book/${book.id}`}>{book.title}</Link></h3>
+              <p>By {book.author}</p>
+              <div className="instant-download-actions">
+                <a
+                  href={getBookDownloadUrl(book)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="instant-download-button"
+                  onClick={() => soundEngine.playClick()}
+                >
+                  Download PDF ↓
+                </a>
+                <Link to={`/book/${book.id}`} onClick={() => soundEngine.playClick()}>Read in app ↗</Link>
+              </div>
+            </article>
+          ))}
         </div>
       </section>
       <section className="workspace-preview page-wrap" id="how-it-works" data-reveal>

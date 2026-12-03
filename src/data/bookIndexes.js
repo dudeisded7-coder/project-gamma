@@ -2,13 +2,6 @@ import { courses } from "../curriculum.js";
 import { GITHUB_BOOK_INDEX_MAP, GITHUB_VAULT_CHAPTER_SECTIONS } from "./githubChemistryBooks.js";
 import { expandedLibraryIndexes } from "./expandedLibraryBooks.js";
 
-function safeFileSlug(str) {
-  return String(str || "document")
-    .replace(/[^a-zA-Z0-9._-]+/g, "_")
-    .replace(/^_+|_+$/g, "")
-    .slice(0, 90) || "document";
-}
-
 export function toDriveEmbedUrl(url) {
   if (!url) return null;
   const fileMatch = url.match(/drive\.google\.com\/file\/d\/([^/]+)/);
@@ -34,17 +27,33 @@ export function toArchiveEmbedUrl(url) {
   return null;
 }
 
-export function proxyDownloadUrl(url, title) {
+function toGooglePdfViewerUrl(url) {
   if (!url) return null;
-  if (url.startsWith("/api/pdf-proxy")) {
-    return url.includes("download=1") ? url : `${url}&download=1`;
-  }
-  const cleanPath = url.split("?")[0].split("#")[0].toLowerCase();
-  const extMatch = cleanPath.match(/\.(pdf|rar|zip)$/);
-  if (!extMatch) return null;
-  const ext = extMatch[1];
-  const filename = `${safeFileSlug(title)}.${ext}`;
-  return `/api/pdf-proxy?url=${encodeURIComponent(url)}&download=1&name=${encodeURIComponent(filename)}`;
+  return `https://docs.google.com/viewer?url=${encodeURIComponent(url)}&embedded=true`;
+}
+
+function getProxySourceUrl(url) {
+  if (typeof url !== "string" || !url.startsWith("/api/pdf-proxy?")) return null;
+  return new URLSearchParams(url.slice(url.indexOf("?") + 1)).get("url");
+}
+
+function normalizeBookChapters(chapters) {
+  return chapters.map((chapter) => {
+    const proxySourceUrl =
+      getProxySourceUrl(chapter.pdfUrl) ||
+      getProxySourceUrl(chapter.inAppProxyUrl) ||
+      getProxySourceUrl(chapter.downloadUrl);
+    const pdfUrl = chapter.pdfUrl || proxySourceUrl;
+    return {
+      ...chapter,
+      ...(chapter.inAppProxyUrl?.startsWith("/api/pdf-proxy") && pdfUrl
+        ? { inAppProxyUrl: toGooglePdfViewerUrl(pdfUrl) }
+        : {}),
+      ...(chapter.downloadUrl?.startsWith("/api/pdf-proxy") && pdfUrl
+        ? { downloadUrl: pdfUrl }
+        : {}),
+    };
+  });
 }
 
 export function isSameOriginDownload(url) {
@@ -54,23 +63,21 @@ export function isSameOriginDownload(url) {
 export function getBookDownloadUrl(book, chapter = null) {
   if (chapter) {
     if (chapter.downloadUrl) return chapter.downloadUrl;
-    if (chapter.pdfUrl) return proxyDownloadUrl(chapter.pdfUrl, chapter.title) || chapter.pdfUrl;
+    if (chapter.pdfUrl) return chapter.pdfUrl;
     if (chapter.portalUrl) {
       const driveDl = toDriveDownloadUrl(chapter.portalUrl);
       if (driveDl) return driveDl;
-      const proxied = proxyDownloadUrl(chapter.portalUrl, chapter.title);
-      if (proxied) return proxied;
       return chapter.portalUrl;
     }
   }
   if (!book) return null;
   if (book.downloadUrl) return book.downloadUrl;
-  if (book.pdfUrl) return proxyDownloadUrl(book.pdfUrl, book.title) || book.pdfUrl;
+  if (book.pdfUrl) return book.pdfUrl;
   if (book.directDriveUrl) {
     return toDriveDownloadUrl(book.directDriveUrl) || book.directDriveUrl;
   }
   if (book.href) {
-    return toDriveDownloadUrl(book.href) || proxyDownloadUrl(book.href, book.title) || book.href;
+    return toDriveDownloadUrl(book.href) || book.href;
   }
   return null;
 }
@@ -86,8 +93,8 @@ function ncertCh(bookCode, chNum, title, totalChapters, partLabel) {
     part: partLabel,
     pdfUrl,
     portalUrl,
-    inAppProxyUrl: `/api/pdf-proxy?url=${encodeURIComponent(pdfUrl)}`,
-    downloadUrl: `/api/pdf-proxy?url=${encodeURIComponent(pdfUrl)}&download=1&name=${encodeURIComponent(`${bookCode}${padded}_${safeFileSlug(title)}.pdf`)}`,
+    inAppProxyUrl: toGooglePdfViewerUrl(pdfUrl),
+    downloadUrl: pdfUrl,
     kind: "pdf",
   };
 }
@@ -104,7 +111,7 @@ function archiveSection(num, title, part, url, embedUrl, note) {
   const isArchive = cleanPath.endsWith(".rar") || cleanPath.endsWith(".zip");
   const downloadUrl =
     isPdf || isArchive
-      ? proxyDownloadUrl(url, title)
+      ? url || null
       : toDriveDownloadUrl(url) || url || null;
   return {
     number: String(num).padStart(2, "0"),
@@ -112,9 +119,9 @@ function archiveSection(num, title, part, url, embedUrl, note) {
     part,
     portalUrl: url,
     pdfUrl: isPdf ? url : null,
-    inAppProxyUrl: isPdf ? `/api/pdf-proxy?url=${encodeURIComponent(url)}` : null,
-    downloadUrl,
-    embedUrl: embedUrl || null,
+    inAppProxyUrl: isPdf ? toGooglePdfViewerUrl(url) : null,
+    downloadUrl: isPdf || isArchive ? url : downloadUrl,
+    embedUrl: embedUrl || (isPdf ? toGooglePdfViewerUrl(url) : null),
     note,
     kind: isPdf ? "pdf" : embedUrl ? "embed" : "external",
   };
@@ -1083,12 +1090,12 @@ export function getBookIndex(book) {
   if (!book) return [];
 
   if (BOOK_INDEXES[book.id]) {
-    return BOOK_INDEXES[book.id];
+    return normalizeBookChapters(BOOK_INDEXES[book.id]);
   }
 
   // Handle Humanities Economics duplicates
-  if (book.id === "ncert-humanities-economics-11") return BOOK_INDEXES["ncert-economics-11"];
-  if (book.id === "ncert-humanities-economics-12") return BOOK_INDEXES["ncert-economics-12"];
+  if (book.id === "ncert-humanities-economics-11") return normalizeBookChapters(BOOK_INDEXES["ncert-economics-11"]);
+  if (book.id === "ncert-humanities-economics-12") return normalizeBookChapters(BOOK_INDEXES["ncert-economics-12"]);
 
   const entries = [];
   let idx = 1;
@@ -1168,5 +1175,5 @@ export function getBookIndex(book) {
     );
   }
 
-  return entries;
+  return normalizeBookChapters(entries);
 }
